@@ -51,58 +51,81 @@ export default function MarketTicker() {
     );
   }
 
-  return (
-    <div className="bg-white border-b border-gray-200" data-testid="market-ticker">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-4">
-          <div className="flex items-center mb-2">
-            <span className="text-sm font-medium text-gray-700">Live Market Prices</span>
-            <span className="ml-2 text-xs text-gray-500">Updated every 30 seconds</span>
+  const renderCryptoCard = (crypto: CryptoData, keyPrefix: string = '') => {
+    const Icon = cryptoIcons[crypto.symbol] || Coins;
+    const isPositive = crypto.change >= 0;
+    
+    return (
+      <div 
+        key={`${keyPrefix}${crypto.symbol}`} 
+        className="flex-none bg-gray-50 rounded-lg p-3 min-w-[180px] mx-3"
+        data-testid={`crypto-card-${keyPrefix}${crypto.symbol}`}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="font-semibold text-gray-900" data-testid={`crypto-symbol-${keyPrefix}${crypto.symbol}`}>
+              {crypto.symbol}
+            </span>
+            <span className="text-xs text-gray-500 ml-1" data-testid={`crypto-name-${keyPrefix}${crypto.symbol}`}>
+              {crypto.name}
+            </span>
           </div>
-          <div className="flex overflow-x-auto space-x-6 pb-2 scrollbar-hide">
-            {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => {
-              const Icon = cryptoIcons[crypto.symbol] || Coins;
-              const isPositive = crypto.change >= 0;
-              
-              return (
-                <div 
-                  key={crypto.symbol} 
-                  className="flex-none bg-gray-50 rounded-lg p-3 min-w-[180px]"
-                  data-testid={`crypto-card-${crypto.symbol}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-gray-900" data-testid={`crypto-symbol-${crypto.symbol}`}>
-                        {crypto.symbol}
-                      </span>
-                      <span className="text-xs text-gray-500 ml-1" data-testid={`crypto-name-${crypto.symbol}`}>
-                        {crypto.name}
-                      </span>
-                    </div>
-                    <Icon className="h-5 w-5 text-brand-blue" />
-                  </div>
-                  <div className="mt-1">
-                    <span className="text-lg font-bold text-gray-900" data-testid={`crypto-price-${crypto.symbol}`}>
-                      ${crypto.price.toLocaleString(undefined, { 
-                        minimumFractionDigits: crypto.price < 1 ? 6 : 2,
-                        maximumFractionDigits: crypto.price < 1 ? 6 : 2 
-                      })}
-                    </span>
-                    <div className="flex items-center text-sm">
-                      <span 
-                        className={isPositive ? "text-profit-green" : "text-loss-red"}
-                        data-testid={`crypto-change-${crypto.symbol}`}
-                      >
-                        {isPositive ? '+' : ''}{crypto.change.toFixed(2)}%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
+          <Icon className="h-5 w-5 text-brand-blue" />
+        </div>
+        <div className="mt-1">
+          <span className="text-lg font-bold text-gray-900" data-testid={`crypto-price-${keyPrefix}${crypto.symbol}`}>
+            ${crypto.price.toLocaleString(undefined, { 
+              minimumFractionDigits: crypto.price < 1 ? 6 : 2,
+              maximumFractionDigits: crypto.price < 1 ? 6 : 2 
             })}
+          </span>
+          <div className="flex items-center text-sm">
+            <span 
+              className={isPositive ? "text-profit-green" : "text-loss-red"}
+              data-testid={`crypto-change-${keyPrefix}${crypto.symbol}`}
+            >
+              {isPositive ? '+' : ''}{crypto.change.toFixed(2)}%
+            </span>
           </div>
         </div>
       </div>
-    </div>
+    );
+  };
+
+  return (
+    <>
+      <style jsx>{`
+        @keyframes scroll {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-100%);
+          }
+        }
+        .scrolling-ticker {
+          animation: scroll 60s linear infinite;
+        }
+        .scrolling-ticker:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+      <div className="bg-white border-b border-gray-200" data-testid="market-ticker">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-4">
+            <div className="flex items-center mb-2">
+              <span className="text-sm font-medium text-gray-700">Live Market Prices</span>
+              <span className="ml-2 text-xs text-gray-500">Updated every 30 seconds • Hover to pause</span>
+            </div>
+            <div className="overflow-hidden">
+              <div className="flex scrolling-ticker">
+                {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => renderCryptoCard(crypto))}
+                {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => renderCryptoCard(crypto, 'duplicate-'))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
