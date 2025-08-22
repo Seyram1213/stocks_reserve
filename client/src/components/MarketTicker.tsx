@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bitcoin, Zap, DollarSign, Coins, Dog } from "lucide-react";
+import { Bitcoin, Zap, DollarSign, Coins, Dog, CircleX, Layers, Link, Triangle, Hexagon, Gem, Banknote, Star, Mountain, Shuffle } from "lucide-react";
 
 interface CryptoData {
   symbol: string;
@@ -14,6 +14,16 @@ const cryptoIcons: Record<string, any> = {
   'USDTUSD': DollarSign,
   'XRPUSD': Coins,
   'SHIBUSD': Dog,
+  'ADAUSD': CircleX,
+  'SOLUSD': Layers,
+  'DOGEUSD': Dog,
+  'MATICUSD': Hexagon,
+  'LINKUSD': Link,
+  'LTCUSD': Gem,
+  'BCHUSD': Banknote,
+  'XLMUSD': Star,
+  'AVAXUSD': Mountain,
+  'UNIUSD': Shuffle,
 };
 
 export default function MarketTicker() {
@@ -58,34 +68,43 @@ export default function MarketTicker() {
     return (
       <div 
         key={`${keyPrefix}${crypto.symbol}`} 
-        className="flex-none bg-gray-50 rounded-lg p-3 min-w-[180px] mx-3"
+        className="flex-none bg-gradient-to-br from-white to-gray-50 border border-gray-200 hover:border-brand-blue/30 rounded-xl p-4 min-w-[200px] mx-2 shadow-sm hover:shadow-md transition-all duration-300"
         data-testid={`crypto-card-${keyPrefix}${crypto.symbol}`}
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="font-semibold text-gray-900" data-testid={`crypto-symbol-${keyPrefix}${crypto.symbol}`}>
-              {crypto.symbol}
-            </span>
-            <span className="text-xs text-gray-500 ml-1" data-testid={`crypto-name-${keyPrefix}${crypto.symbol}`}>
-              {crypto.name}
-            </span>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-brand-blue to-brand-light-blue rounded-lg flex items-center justify-center">
+              <Icon className="h-4 w-4 text-white" />
+            </div>
+            <div>
+              <span className="font-bold text-gray-900 text-sm" data-testid={`crypto-symbol-${keyPrefix}${crypto.symbol}`}>
+                {crypto.symbol.replace('USD', '')}
+              </span>
+              <span className="text-xs text-gray-500 block" data-testid={`crypto-name-${keyPrefix}${crypto.symbol}`}>
+                {crypto.name}
+              </span>
+            </div>
           </div>
-          <Icon className="h-5 w-5 text-brand-blue" />
         </div>
-        <div className="mt-1">
-          <span className="text-lg font-bold text-gray-900" data-testid={`crypto-price-${keyPrefix}${crypto.symbol}`}>
+        <div className="space-y-1">
+          <div className="text-xl font-bold text-gray-900" data-testid={`crypto-price-${keyPrefix}${crypto.symbol}`}>
             ${crypto.price.toLocaleString(undefined, { 
               minimumFractionDigits: crypto.price < 1 ? 6 : 2,
               maximumFractionDigits: crypto.price < 1 ? 6 : 2 
             })}
-          </span>
-          <div className="flex items-center text-sm">
+          </div>
+          <div className="flex items-center justify-between">
             <span 
-              className={isPositive ? "text-profit-green" : "text-loss-red"}
+              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                isPositive 
+                  ? 'bg-green-100 text-green-800' 
+                  : 'bg-red-100 text-red-800'
+              }`}
               data-testid={`crypto-change-${keyPrefix}${crypto.symbol}`}
             >
-              {isPositive ? '+' : ''}{crypto.change.toFixed(2)}%
+              {isPositive ? '▲' : '▼'} {Math.abs(crypto.change).toFixed(2)}%
             </span>
+            <span className="text-xs text-gray-500">24h</span>
           </div>
         </div>
       </div>
@@ -94,31 +113,44 @@ export default function MarketTicker() {
 
   return (
     <>
-      <style jsx>{`
-        @keyframes scroll {
-          0% {
-            transform: translateX(0);
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          @keyframes scroll {
+            0% {
+              transform: translateX(0);
+            }
+            100% {
+              transform: translateX(-100%);
+            }
           }
-          100% {
-            transform: translateX(-100%);
+          .scrolling-ticker {
+            animation: scroll 120s linear infinite;
           }
-        }
-        .scrolling-ticker {
-          animation: scroll 60s linear infinite;
-        }
-        .scrolling-ticker:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
-      <div className="bg-white border-b border-gray-200" data-testid="market-ticker">
+          .scrolling-ticker:hover {
+            animation-play-state: paused;
+          }
+        `
+      }} />
+      <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200" data-testid="market-ticker">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-4">
-            <div className="flex items-center mb-2">
-              <span className="text-sm font-medium text-gray-700">Live Market Prices</span>
-              <span className="ml-2 text-xs text-gray-500">Updated every 30 seconds • Hover to pause</span>
+          <div className="py-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-brand-blue to-brand-light-blue rounded-lg flex items-center justify-center">
+                  <Zap className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <span className="text-lg font-bold text-gray-900">Live Market Prices</span>
+                  <span className="block text-sm text-gray-500">Real-time cryptocurrency data • Hover to pause</span>
+                </div>
+              </div>
+              <div className="hidden md:flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-sm text-gray-600">Live</span>
+              </div>
             </div>
-            <div className="overflow-hidden">
-              <div className="flex scrolling-ticker">
+            <div className="overflow-hidden rounded-xl">
+              <div className="flex scrolling-ticker py-2">
                 {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => renderCryptoCard(crypto))}
                 {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => renderCryptoCard(crypto, 'duplicate-'))}
               </div>

@@ -13,7 +13,7 @@ const COINGECKO_API = "https://api.coingecko.com/api/v3";
 async function fetchCryptoData() {
   try {
     const response = await fetch(
-      `${COINGECKO_API}/simple/price?ids=bitcoin,ethereum,tether,ripple,shiba-inu&vs_currencies=usd&include_24hr_change=true`
+      `${COINGECKO_API}/simple/price?ids=bitcoin,ethereum,tether,ripple,shiba-inu,cardano,solana,dogecoin,matic-network,chainlink,litecoin,bitcoin-cash,stellar,avalanche-2,uniswap&vs_currencies=usd&include_24hr_change=true`
     );
     if (!response.ok) throw new Error('Failed to fetch crypto data');
     const data = await response.json();
@@ -48,6 +48,66 @@ async function fetchCryptoData() {
         name: 'Shiba Inu',
         price: data['shiba-inu']?.usd || 0,
         change: data['shiba-inu']?.usd_24h_change || 0,
+      },
+      cardano: {
+        symbol: 'ADAUSD',
+        name: 'Cardano',
+        price: data.cardano?.usd || 0,
+        change: data.cardano?.usd_24h_change || 0,
+      },
+      solana: {
+        symbol: 'SOLUSD',
+        name: 'Solana',
+        price: data.solana?.usd || 0,
+        change: data.solana?.usd_24h_change || 0,
+      },
+      dogecoin: {
+        symbol: 'DOGEUSD',
+        name: 'Dogecoin',
+        price: data.dogecoin?.usd || 0,
+        change: data.dogecoin?.usd_24h_change || 0,
+      },
+      'matic-network': {
+        symbol: 'MATICUSD',
+        name: 'Polygon',
+        price: data['matic-network']?.usd || 0,
+        change: data['matic-network']?.usd_24h_change || 0,
+      },
+      chainlink: {
+        symbol: 'LINKUSD',
+        name: 'Chainlink',
+        price: data.chainlink?.usd || 0,
+        change: data.chainlink?.usd_24h_change || 0,
+      },
+      litecoin: {
+        symbol: 'LTCUSD',
+        name: 'Litecoin',
+        price: data.litecoin?.usd || 0,
+        change: data.litecoin?.usd_24h_change || 0,
+      },
+      'bitcoin-cash': {
+        symbol: 'BCHUSD',
+        name: 'Bitcoin Cash',
+        price: data['bitcoin-cash']?.usd || 0,
+        change: data['bitcoin-cash']?.usd_24h_change || 0,
+      },
+      stellar: {
+        symbol: 'XLMUSD',
+        name: 'Stellar',
+        price: data.stellar?.usd || 0,
+        change: data.stellar?.usd_24h_change || 0,
+      },
+      'avalanche-2': {
+        symbol: 'AVAXUSD',
+        name: 'Avalanche',
+        price: data['avalanche-2']?.usd || 0,
+        change: data['avalanche-2']?.usd_24h_change || 0,
+      },
+      uniswap: {
+        symbol: 'UNIUSD',
+        name: 'Uniswap',
+        price: data.uniswap?.usd || 0,
+        change: data.uniswap?.usd_24h_change || 0,
       },
     };
   } catch (error) {
