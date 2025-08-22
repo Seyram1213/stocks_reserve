@@ -1,0 +1,227 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
+import { z } from "zod";
+
+// External API for cryptocurrency prices
+const COINGECKO_API = "https://api.coingecko.com/api/v3";
+
+async function fetchCryptoData() {
+  try {
+    const response = await fetch(
+      `${COINGECKO_API}/simple/price?ids=bitcoin,ethereum,tether,ripple,shiba-inu&vs_currencies=usd&include_24hr_change=true`
+    );
+    if (!response.ok) throw new Error('Failed to fetch crypto data');
+    const data = await response.json();
+    
+    return {
+      bitcoin: {
+        symbol: 'BTCUSD',
+        name: 'Bitcoin',
+        price: data.bitcoin?.usd || 0,
+        change: data.bitcoin?.usd_24h_change || 0,
+      },
+      ethereum: {
+        symbol: 'ETHUSD',
+        name: 'Ethereum', 
+        price: data.ethereum?.usd || 0,
+        change: data.ethereum?.usd_24h_change || 0,
+      },
+      tether: {
+        symbol: 'USDTUSD',
+        name: 'Tether',
+        price: data.tether?.usd || 0,
+        change: data.tether?.usd_24h_change || 0,
+      },
+      ripple: {
+        symbol: 'XRPUSD',
+        name: 'Ripple',
+        price: data.ripple?.usd || 0,
+        change: data.ripple?.usd_24h_change || 0,
+      },
+      'shiba-inu': {
+        symbol: 'SHIBUSD',
+        name: 'Shiba Inu',
+        price: data['shiba-inu']?.usd || 0,
+        change: data['shiba-inu']?.usd_24h_change || 0,
+      },
+    };
+  } catch (error) {
+    console.error('Error fetching crypto data:', error);
+    return null;
+  }
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Cryptocurrency market data
+  app.get('/api/market/crypto', async (req, res) => {
+    try {
+      const cryptoData = await fetchCryptoData();
+      if (!cryptoData) {
+        return res.status(503).json({ message: "Market data temporarily unavailable" });
+      }
+      res.json(cryptoData);
+    } catch (error) {
+      console.error("Error fetching market data:", error);
+      res.status(500).json({ message: "Failed to fetch market data" });
+    }
+  });
+
+  // Wallet routes
+  app.get('/api/wallet', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      let wallet = await storage.getUserWallet(userId);
+      
+      // Create wallet if it doesn't exist
+      if (!wallet) {
+        wallet = await storage.createWallet({
+          userId,
+          balance: '1000.00', // Starting balance
+          currency: 'USD',
+        });
+      }
+      
+      res.json(wallet);
+    } catch (error) {
+      console.error("Error fetching wallet:", error);
+      res.status(500).json({ message: "Failed to fetch wallet" });
+    }
+  });
+
+  app.patch('/api/wallet/balance', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { amount } = req.body;
+      
+      if (!amount || isNaN(parseFloat(amount))) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      
+      const wallet = await storage.getUserWallet(userId);
+      if (!wallet) {
+        return res.status(404).json({ message: "Wallet not found" });
+      }
+      
+      const newBalance = (parseFloat(wallet.balance) + parseFloat(amount)).toString();
+      const updatedWallet = await storage.updateWalletBalance(wallet.id, newBalance);
+      
+      // Create transaction record
+      await storage.createTransaction({
+        userId,
+        walletId: wallet.id,
+        type: parseFloat(amount) > 0 ? 'deposit' : 'withdrawal',
+        amount: Math.abs(parseFloat(amount)).toString(),
+        currency: 'USD',
+        status: 'completed',
+        description: `Wallet ${parseFloat(amount) > 0 ? 'deposit' : 'withdrawal'}`,
+      });
+      
+      res.json(updatedWallet);
+    } catch (error) {
+      console.error("Error updating wallet balance:", error);
+      res.status(500).json({ message: "Failed to update wallet balance" });
+    }
+  });
+
+  // Investment routes
+  app.get('/api/investments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const investments = await storage.getUserInvestments(userId);
+      res.json(investments);
+    } catch (error) {
+      console.error("Error fetching investments:", error);
+      res.status(500).json({ message: "Failed to fetch investments" });
+    }
+  });
+
+  app.post('/api/investments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const investmentData = insertInvestmentSchema.parse(req.body);
+      
+      const wallet = await storage.getUserWallet(userId);
+      if (!wallet) {
+        return res.status(404).json({ message: "Wallet not found" });
+      }
+      
+      const totalCost = parseFloat(investmentData.quantity) * parseFloat(investmentData.purchasePrice);
+      
+      if (parseFloat(wallet.balance) < totalCost) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+      
+      // Create investment
+      const investment = await storage.createInvestment({
+        ...investmentData,
+        userId,
+        walletId: wallet.id,
+        currentPrice: investmentData.purchasePrice,
+        totalValue: totalCost.toString(),
+        profitLoss: '0',
+        profitLossPercentage: '0',
+      });
+      
+      // Update wallet balance
+      const newBalance = (parseFloat(wallet.balance) - totalCost).toString();
+      await storage.updateWalletBalance(wallet.id, newBalance);
+      
+      // Create transaction record
+      await storage.createTransaction({
+        userId,
+        walletId: wallet.id,
+        investmentId: investment.id,
+        type: 'buy',
+        amount: totalCost.toString(),
+        currency: 'USD',
+        status: 'completed',
+        description: `Bought ${investmentData.quantity} ${investmentData.assetSymbol}`,
+      });
+      
+      res.json(investment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid investment data", errors: error.errors });
+      }
+      console.error("Error creating investment:", error);
+      res.status(500).json({ message: "Failed to create investment" });
+    }
+  });
+
+  // Transaction routes
+  app.get('/api/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const transactions = await storage.getUserTransactions(userId, limit);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
