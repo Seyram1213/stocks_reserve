@@ -112,10 +112,10 @@ export default function Hero() {
               <>
                 <Button 
                   className="bg-white text-brand-blue px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-                  onClick={() => window.location.href = '/api/login'}
-                  data-testid="button-hero-sign-in"
+                  onClick={() => window.location.href = '/faqs'}
+                  data-testid="button-hero-faqs"
                 >
-                  Sign In
+                  FAQs
                 </Button>
                 <Button 
                   variant="outline"
