@@ -232,9 +232,18 @@ export class DatabaseStorage implements IStorage {
 
   // Admin CRUD operations
   async updateWallet(id: string, updates: Partial<Omit<Wallet, 'id' | 'createdAt'>>): Promise<Wallet> {
+    // Filter out timestamp fields and any undefined values
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([key, value]) => 
+        key !== 'createdAt' && 
+        key !== 'updatedAt' && 
+        value !== undefined
+      )
+    );
+    
     const [updatedWallet] = await db
       .update(wallets)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...cleanUpdates, updatedAt: new Date() })
       .where(eq(wallets.id, id))
       .returning();
     return updatedWallet;
@@ -245,9 +254,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateTransaction(id: string, updates: Partial<Omit<Transaction, 'id' | 'createdAt'>>): Promise<Transaction> {
+    // Filter out timestamp fields and any undefined values
+    // Note: transactions table doesn't have updatedAt field
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([key, value]) => 
+        key !== 'createdAt' && 
+        key !== 'updatedAt' && 
+        value !== undefined
+      )
+    );
+    
     const [updatedTransaction] = await db
       .update(transactions)
-      .set(updates)
+      .set(cleanUpdates)
       .where(eq(transactions.id, id))
       .returning();
     return updatedTransaction;
@@ -258,9 +277,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateInvestmentAdmin(id: string, updates: Partial<Omit<Investment, 'id' | 'createdAt'>>): Promise<Investment> {
+    // Filter out timestamp fields and any undefined values
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([key, value]) => 
+        key !== 'createdAt' && 
+        key !== 'updatedAt' && 
+        value !== undefined
+      )
+    );
+    
     const [updatedInvestment] = await db
       .update(investments)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...cleanUpdates, updatedAt: new Date() })
       .where(eq(investments.id, id))
       .returning();
     return updatedInvestment;
