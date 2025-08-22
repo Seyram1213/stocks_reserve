@@ -36,6 +36,10 @@ export default function WalletPortal() {
   const [depositAmount, setDepositAmount] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [serviceContext, setServiceContext] = useState<string | null>(null);
+  const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [quickDepositAmount, setQuickDepositAmount] = useState("");
+  const [quickWithdrawAmount, setQuickWithdrawAmount] = useState("");
 
   // Check for service context and redirect to login if not authenticated
   useEffect(() => {
@@ -216,6 +220,51 @@ export default function WalletPortal() {
     withdrawMutation.mutate(withdrawAmount);
   };
 
+  // Quick action handlers for modals
+  const handleQuickDeposit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickDepositAmount || parseFloat(quickDepositAmount) <= 0) {
+      toast({
+        title: "Invalid Amount",
+        description: "Please enter a valid deposit amount",
+        variant: "destructive",
+      });
+      return;
+    }
+    depositMutation.mutate(quickDepositAmount, {
+      onSuccess: () => {
+        setQuickDepositAmount("");
+        setIsDepositModalOpen(false);
+      }
+    });
+  };
+
+  const handleQuickWithdraw = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickWithdrawAmount || parseFloat(quickWithdrawAmount) <= 0) {
+      toast({
+        title: "Invalid Amount", 
+        description: "Please enter a valid withdrawal amount",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (wallet && parseFloat(quickWithdrawAmount) > parseFloat(wallet.balance)) {
+      toast({
+        title: "Insufficient Funds",
+        description: "You don't have enough balance for this withdrawal",
+        variant: "destructive",
+      });
+      return;
+    }
+    withdrawMutation.mutate(quickWithdrawAmount, {
+      onSuccess: () => {
+        setQuickWithdrawAmount("");
+        setIsWithdrawModalOpen(false);
+      }
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50" data-testid="wallet-loading">
@@ -315,29 +364,187 @@ export default function WalletPortal() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Button 
-                      className="bg-green-600 hover:bg-green-700 text-white"
-                      onClick={() => {
-                        const tabsList = document.querySelector('[data-testid="tab-deposit"]') as HTMLElement;
-                        tabsList?.click();
-                      }}
-                      data-testid="button-quick-deposit"
-                    >
-                      <ArrowUpCircle className="h-4 w-4 mr-2" />
-                      Deposit Funds
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="border-red-200 text-red-600 hover:bg-red-50"
-                      onClick={() => {
-                        const tabsList = document.querySelector('[data-testid="tab-withdraw"]') as HTMLElement;
-                        tabsList?.click();
-                      }}
-                      data-testid="button-quick-withdraw"
-                    >
-                      <ArrowDownCircle className="h-4 w-4 mr-2" />
-                      Withdraw Funds
-                    </Button>
+                    <Dialog open={isDepositModalOpen} onOpenChange={setIsDepositModalOpen}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                          data-testid="button-quick-deposit"
+                        >
+                          <ArrowUpCircle className="h-4 w-4 mr-2" />
+                          Deposit Funds
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <ArrowUpCircle className="h-5 w-5 text-green-600" />
+                            Quick Deposit
+                          </DialogTitle>
+                          <DialogDescription>
+                            Add funds to your wallet instantly
+                          </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleQuickDeposit} className="space-y-4">
+                          <div>
+                            <Label htmlFor="quick-deposit-amount">Deposit Amount (USD)</Label>
+                            <Input
+                              id="quick-deposit-amount"
+                              type="number"
+                              placeholder="Enter amount to deposit"
+                              value={quickDepositAmount}
+                              onChange={(e) => setQuickDepositAmount(e.target.value)}
+                              min="1"
+                              step="0.01"
+                              data-testid="input-quick-deposit-amount"
+                            />
+                          </div>
+                          
+                          <div className="grid grid-cols-3 gap-2">
+                            {[100, 500, 1000].map((amount) => (
+                              <Button
+                                key={amount}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setQuickDepositAmount(amount.toString())}
+                                data-testid={`button-quick-deposit-preset-${amount}`}
+                              >
+                                ${amount}
+                              </Button>
+                            ))}
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => setIsDepositModalOpen(false)}
+                              data-testid="button-cancel-quick-deposit"
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              type="submit"
+                              className="flex-1 bg-green-600 hover:bg-green-700"
+                              disabled={depositMutation.isPending}
+                              data-testid="button-submit-quick-deposit"
+                            >
+                              {depositMutation.isPending ? (
+                                <>
+                                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                                  Processing...
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="h-4 w-4 mr-2" />
+                                  Deposit
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog open={isWithdrawModalOpen} onOpenChange={setIsWithdrawModalOpen}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          variant="outline"
+                          className="border-red-200 text-red-600 hover:bg-red-50"
+                          data-testid="button-quick-withdraw"
+                        >
+                          <ArrowDownCircle className="h-4 w-4 mr-2" />
+                          Withdraw Funds
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <ArrowDownCircle className="h-5 w-5 text-red-600" />
+                            Quick Withdrawal
+                          </DialogTitle>
+                          <DialogDescription>
+                            Withdraw funds from your wallet
+                          </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleQuickWithdraw} className="space-y-4">
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <div className="flex justify-between items-center text-sm">
+                              <span className="text-blue-800">Available Balance:</span>
+                              <span className="text-blue-900 font-bold">
+                                ${parseFloat(wallet?.balance || "0").toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label htmlFor="quick-withdraw-amount">Withdrawal Amount (USD)</Label>
+                            <Input
+                              id="quick-withdraw-amount"
+                              type="number"
+                              placeholder="Enter amount to withdraw"
+                              value={quickWithdrawAmount}
+                              onChange={(e) => setQuickWithdrawAmount(e.target.value)}
+                              min="10"
+                              max={wallet?.balance || "0"}
+                              step="0.01"
+                              data-testid="input-quick-withdraw-amount"
+                            />
+                          </div>
+                          
+                          <div className="grid grid-cols-4 gap-2">
+                            {[100, 500, 1000, parseFloat(wallet?.balance || "0")].map((amount) => {
+                              const availableBalance = parseFloat(wallet?.balance || "0");
+                              const displayAmount = amount > availableBalance ? availableBalance : amount;
+                              return (
+                                <Button
+                                  key={amount}
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setQuickWithdrawAmount(displayAmount.toString())}
+                                  disabled={displayAmount <= 0 || displayAmount < 10}
+                                  data-testid={`button-quick-withdraw-preset-${amount}`}
+                                >
+                                  {amount === parseFloat(wallet?.balance || "0") ? "All" : `$${displayAmount}`}
+                                </Button>
+                              );
+                            })}
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => setIsWithdrawModalOpen(false)}
+                              data-testid="button-cancel-quick-withdraw"
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              type="submit"
+                              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                              disabled={withdrawMutation.isPending}
+                              data-testid="button-submit-quick-withdraw"
+                            >
+                              {withdrawMutation.isPending ? (
+                                <>
+                                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                                  Processing...
+                                </>
+                              ) : (
+                                <>
+                                  <Minus className="h-4 w-4 mr-2" />
+                                  Withdraw
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </CardContent>
               </Card>
