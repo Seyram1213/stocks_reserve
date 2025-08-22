@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
@@ -94,6 +95,8 @@ const services = [
 ];
 
 export default function Services() {
+  const { isAuthenticated, isLoading } = useAuth();
+
   // Smooth scroll to section when page loads with hash
   useEffect(() => {
     if (window.location.hash) {
@@ -105,6 +108,16 @@ export default function Services() {
       }
     }
   }, []);
+
+  const handleLearnMore = (serviceId: string, serviceTitle: string) => {
+    if (!isLoading && isAuthenticated) {
+      // Redirect to wallet with service context
+      window.location.href = `/wallet?service=${serviceId}`;
+    } else {
+      // Redirect to login with return URL
+      window.location.href = `/api/login`;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="services-page">
@@ -168,9 +181,10 @@ export default function Services() {
                     
                     <Button 
                       className="w-full bg-brand-blue hover:bg-blue-700 text-sm"
+                      onClick={() => handleLearnMore(service.id, service.title)}
                       data-testid={`button-learn-more-${service.id}`}
                     >
-                      Learn More
+                      {!isLoading && isAuthenticated ? 'Start Investing' : 'Learn More'}
                     </Button>
                   </CardContent>
                 </Card>

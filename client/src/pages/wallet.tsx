@@ -35,9 +35,36 @@ export default function WalletPortal() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [depositAmount, setDepositAmount] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [serviceContext, setServiceContext] = useState<string | null>(null);
 
-  // Redirect to login if not authenticated
+  // Check for service context and redirect to login if not authenticated
   useEffect(() => {
+    // Check URL parameters for service context
+    const urlParams = new URLSearchParams(window.location.search);
+    const service = urlParams.get('service');
+    if (service) {
+      setServiceContext(service);
+      
+      // Show welcome message for service context
+      if (isAuthenticated) {
+        const serviceNames: Record<string, string> = {
+          'cryptocurrency': 'Cryptocurrency',
+          'real-estate': 'Real Estate',
+          'forex': 'Foreign Exchange',
+          'oil-gas': 'Oil & Gas',
+          'gold': 'Gold & Precious Metals',
+          'cannabis': 'Cannabis Industry',
+          'agriculture': 'Agricultural Farming',
+          'portfolio': 'Portfolio Management'
+        };
+        
+        toast({
+          title: `Welcome to ${serviceNames[service] || service} Investing!`,
+          description: "Start by depositing funds to begin your investment journey.",
+        });
+      }
+    }
+
     if (!isLoading && !isAuthenticated) {
       toast({
         title: "Unauthorized",
