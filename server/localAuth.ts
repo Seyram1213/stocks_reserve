@@ -128,6 +128,7 @@ export function setupLocalAuth(app: Express) {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
+          role: user.role,
         });
       });
     } catch (error) {
@@ -155,6 +156,7 @@ export function setupLocalAuth(app: Express) {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
+          role: user.role,
         });
       });
     })(req, res, next);
@@ -180,6 +182,7 @@ export function setupLocalAuth(app: Express) {
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      role: user.role,
     });
   });
 }
