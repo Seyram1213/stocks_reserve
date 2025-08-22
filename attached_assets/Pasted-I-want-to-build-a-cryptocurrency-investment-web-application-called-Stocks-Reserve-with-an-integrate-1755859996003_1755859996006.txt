@@ -1,0 +1,115 @@
+I want to build a cryptocurrency investment web application called Stocks Reserve, with an integrated database and a custom logo included in the interface. The platform should enable users to create accounts, manage wallet balances, and invest in the latest cryptocurrencies. The overall design and functionality should be similar to stockflare.com
+
+Core Requirements
+
+The app is branded as “Stocks Reserve” with a modern blue-themed logo on the top left.
+
+The navigation bar is clean and professional, with links to:
+
+Home
+
+Company (dropdown with subpages)
+
+Services (dropdown with subpages)
+
+Contact Us
+
+Get Started (CTA button styled prominently).
+
+2. Hero Section (Landing Banner)
+
+A large banner image (industrial/financial theme) with overlay text:
+“Trusted Excellence, Decade Strong”
+
+Messaging highlights trust, financial excellence, and investor prosperity.
+
+Includes a “Get Started” button for onboarding new users.
+
+Navigation arrows suggest a carousel of promotional banners.
+
+3. Live Market Ticker
+
+Just below the banner, there’s a horizontal scrolling ticker showing real-time cryptocurrency prices such as:
+
+BTCUSD
+
+ETHUSD
+
+USDTUSD
+
+XRPUSD
+
+SHIBUSD
+
+Prices include value, change, and percentage movement, color-coded in green/red for gain or loss.
+
+4. Language Support
+
+A Google Translate integration allows users to select their preferred language.
+
+This shows the platform is targeting global accessibility.
+
+5. About Section
+
+Visible below the ticker:
+“ABOUT US – Transfer & exchange your money” (suggesting financial services).
+
+The text likely introduces company values, mission, and service reliability.
+
+6. Services & Company Info (From Nav Structure)
+
+Based on the navigation dropdowns, the site offers:
+
+Company Section
+
+About Us
+
+Plans & Policy
+
+News & Announcements
+
+Terms & Conditions
+
+FAQs
+
+Services Section
+
+Real Estate
+
+Foreign Exchange
+
+Cryptocurrency
+
+Oil & Gas
+
+Gold
+
+Cannabis
+
+Agricultural Farming
+
+This shows StockFlare is positioned as a diversified investment and financial services platform, not just crypto.
+
+7. Communication & Support
+
+A floating chat widget is available at the bottom-right corner for customer support or live chat assistance.
+
+8. Call-to-Action
+
+Strong emphasis on “Get Started”, encouraging users to register, log in, and begin investing.
+
+Summary of Features
+
+User-friendly navigation & branding.
+
+Crypto live ticker with real-time updates.
+
+Multi-service investment platform (crypto + traditional assets like real estate, gold, etc.).
+
+Company information pages for trust and compliance.
+
+Chat support for customer engagement.
+
+Language translation for international users.
+
+Clean UI/UX with professional finance-inspired design.
