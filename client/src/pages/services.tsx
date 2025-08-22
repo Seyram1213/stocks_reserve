@@ -111,11 +111,11 @@ export default function Services() {
 
   const handleLearnMore = (serviceId: string, serviceTitle: string) => {
     if (!isLoading && isAuthenticated) {
-      // Redirect to wallet with service context
-      window.location.href = `/wallet?service=${serviceId}`;
+      // Redirect to wallet page for investment
+      window.location.href = `/wallet`;
     } else {
-      // Redirect to login with return URL
-      window.location.href = `/api/login`;
+      // Show service details and redirect to contact for more info
+      window.location.href = `/contact`;
     }
   };
 
@@ -323,6 +323,7 @@ export default function Services() {
               size="lg"
               variant="outline"
               className="border-2 border-white text-white hover:bg-white hover:text-brand-blue px-8 py-4 text-lg font-semibold"
+              onClick={() => window.location.href = '/about'}
               data-testid="cta-learn-more"
             >
               Learn More
