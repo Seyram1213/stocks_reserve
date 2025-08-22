@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupLocalAuth, requireAuth } from "./localAuth";
 import { requireAdmin } from "./adminAuth";
+import { sendWelcomeEmail } from "./emailService";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -279,6 +280,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting user:", error);
       res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // Email verification endpoint
+  app.get('/api/verify-email', async (req, res) => {
+    try {
+      const { token } = req.query;
+      
+      if (!token || typeof token !== 'string') {
+        return res.status(400).send(`
+          <html>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+              <h1 style="color: #ef4444;">Invalid Verification Link</h1>
+              <p>The verification link is invalid or malformed.</p>
+              <a href="${process.env.BASE_URL || 'http://localhost:5000'}" style="color: #1e40af;">Return to Stocks Reserve</a>
+            </body>
+          </html>
+        `);
+      }
+
+      const user = await storage.verifyUserEmail(token);
+      
+      if (!user) {
+        return res.status(400).send(`
+          <html>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+              <h1 style="color: #ef4444;">Verification Failed</h1>
+              <p>The verification link has expired or is invalid.</p>
+              <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" style="color: #1e40af;">Go to Login</a>
+            </body>
+          </html>
+        `);
+      }
+
+      // Send welcome email
+      if (user.email) {
+        await sendWelcomeEmail(user.email, user.username);
+      }
+
+      res.send(`
+        <html>
+          <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
+            <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
+            <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" 
+               style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px;">
+              Login to Your Account
+            </a>
+          </body>
+        </html>
+      `);
+    } catch (error) {
+      console.error("Email verification error:", error);
+      res.status(500).send(`
+        <html>
+          <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+            <h1 style="color: #ef4444;">Verification Error</h1>
+            <p>An error occurred during email verification. Please try again later.</p>
+            <a href="${process.env.BASE_URL || 'http://localhost:5000'}" style="color: #1e40af;">Return to Stocks Reserve</a>
+          </body>
+        </html>
+      `);
     }
   });
 
