@@ -29,7 +29,7 @@ export interface IStorage {
   
   // Investment operations
   getUserInvestments(userId: string): Promise<Investment[]>;
-  createInvestment(investment: InsertInvestment): Promise<Investment>;
+  createInvestment(investment: Omit<Investment, 'id' | 'createdAt' | 'updatedAt'>): Promise<Investment>;
   updateInvestment(id: string, updates: Partial<Investment>): Promise<Investment>;
   
   // Transaction operations
@@ -90,7 +90,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(investments.createdAt));
   }
 
-  async createInvestment(investment: InsertInvestment): Promise<Investment> {
+  async createInvestment(investment: Omit<Investment, 'id' | 'createdAt' | 'updatedAt'>): Promise<Investment> {
     const [newInvestment] = await db.insert(investments).values(investment).returning();
     return newInvestment;
   }

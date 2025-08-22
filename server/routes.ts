@@ -174,13 +174,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create investment
       const investment = await storage.createInvestment({
-        ...investmentData,
         userId,
         walletId: wallet.id,
+        assetType: investmentData.assetType,
+        assetSymbol: investmentData.assetSymbol,
+        assetName: investmentData.assetName,
+        quantity: investmentData.quantity,
+        purchasePrice: investmentData.purchasePrice,
         currentPrice: investmentData.purchasePrice,
         totalValue: totalCost.toString(),
         profitLoss: '0',
         profitLossPercentage: '0',
+        isActive: investmentData.isActive ?? true,
       });
       
       // Update wallet balance

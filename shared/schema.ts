@@ -138,6 +138,12 @@ export const insertWalletSchema = createInsertSchema(wallets).omit({
 
 export const insertInvestmentSchema = createInsertSchema(investments).omit({
   id: true,
+  userId: true, // Set by server based on authentication
+  walletId: true, // Set by server based on user's wallet
+  currentPrice: true, // Set by server
+  totalValue: true, // Calculated by server
+  profitLoss: true, // Calculated by server
+  profitLossPercentage: true, // Calculated by server
   createdAt: true,
   updatedAt: true,
 });
