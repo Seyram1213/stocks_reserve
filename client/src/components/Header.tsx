@@ -91,25 +91,28 @@ export default function Header() {
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem asChild>
-                  <Link href="/services" data-testid="link-services">Cryptocurrency</Link>
+                  <Link href="/services#cryptocurrency" data-testid="link-services-cryptocurrency">Cryptocurrency</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-real-estate">Real Estate</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#real-estate" data-testid="link-real-estate">Real Estate</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-forex">Foreign Exchange</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#forex" data-testid="link-forex">Foreign Exchange</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-oil-gas">Oil & Gas</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#oil-gas" data-testid="link-oil-gas">Oil & Gas</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-gold">Gold</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#gold" data-testid="link-gold">Gold & Precious Metals</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-cannabis">Cannabis</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#cannabis" data-testid="link-cannabis">Cannabis Industry</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-agriculture">Agricultural Farming</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#agriculture" data-testid="link-agriculture">Agricultural Farming</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/services#portfolio" data-testid="link-portfolio">Portfolio Management</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

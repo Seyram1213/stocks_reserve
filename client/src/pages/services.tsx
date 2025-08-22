@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
@@ -93,6 +94,18 @@ const services = [
 ];
 
 export default function Services() {
+  // Smooth scroll to section when page loads with hash
+  useEffect(() => {
+    if (window.location.hash) {
+      const element = document.getElementById(window.location.hash.slice(1));
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50" data-testid="services-page">
       <Header />
@@ -119,8 +132,9 @@ export default function Services() {
               const Icon = service.icon;
               return (
                 <Card 
-                  key={service.id} 
-                  className="hover:shadow-lg transition-shadow duration-200"
+                  key={service.id}
+                  id={service.id}
+                  className="hover:shadow-lg transition-shadow duration-200 scroll-mt-24"
                   data-testid={`service-card-${service.id}`}
                 >
                   <CardHeader>
