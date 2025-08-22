@@ -119,17 +119,17 @@ export default function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/about" data-testid="link-about">About Us</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-plans">Plans & Policy</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/plans-policy" data-testid="link-plans">Plans & Policy</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-news">News & Announcements</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/news-announcements" data-testid="link-news">News & Announcements</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-terms">Terms & Conditions</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/terms-conditions" data-testid="link-terms">Terms & Conditions</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span data-testid="link-faqs">FAQs</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/faqs" data-testid="link-faqs">FAQs</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

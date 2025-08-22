@@ -47,24 +47,24 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white" data-testid="footer-link-plans">
+                <Link href="/plans-policy" className="text-gray-300 hover:text-white" data-testid="footer-link-plans">
                   Plans & Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white" data-testid="footer-link-news">
+                <Link href="/news-announcements" className="text-gray-300 hover:text-white" data-testid="footer-link-news">
                   News & Announcements
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white" data-testid="footer-link-terms">
+                <Link href="/terms-conditions" className="text-gray-300 hover:text-white" data-testid="footer-link-terms">
                   Terms & Conditions
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white" data-testid="footer-link-faqs">
+                <Link href="/faqs" className="text-gray-300 hover:text-white" data-testid="footer-link-faqs">
                   FAQs
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

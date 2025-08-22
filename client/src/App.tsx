@@ -14,6 +14,10 @@ import Wallet from "@/pages/wallet";
 import Auth from "@/pages/auth";
 import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
+import PlansPolicy from "@/pages/plans-policy";
+import NewsAnnouncements from "@/pages/news-announcements";
+import TermsConditions from "@/pages/terms-conditions";
+import FAQs from "@/pages/faqs";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,6 +31,10 @@ function Router() {
           <Route path="/about" component={About} />
           <Route path="/services" component={Services} />
           <Route path="/contact" component={Contact} />
+          <Route path="/plans-policy" component={PlansPolicy} />
+          <Route path="/news-announcements" component={NewsAnnouncements} />
+          <Route path="/terms-conditions" component={TermsConditions} />
+          <Route path="/faqs" component={FAQs} />
         </>
       ) : (
         <>
@@ -36,6 +44,10 @@ function Router() {
           <Route path="/contact" component={Contact} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/admin" component={Admin} />
+          <Route path="/plans-policy" component={PlansPolicy} />
+          <Route path="/news-announcements" component={NewsAnnouncements} />
+          <Route path="/terms-conditions" component={TermsConditions} />
+          <Route path="/faqs" component={FAQs} />
         </>
       )}
       <Route component={NotFound} />
