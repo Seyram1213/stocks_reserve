@@ -36,7 +36,7 @@ export function setupLocalAuth(app: Express) {
   const PostgresSessionStore = connectPg(session);
   const sessionStore = new PostgresSessionStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: true,
+    createTableIfMissing: false, // Table already exists from schema
   });
 
   const sessionSettings: session.SessionOptions = {
