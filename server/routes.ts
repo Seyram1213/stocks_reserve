@@ -283,6 +283,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin wallet management
+  app.patch('/api/admin/wallets/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedWallet = await storage.updateWallet(id, updates);
+      res.json(updatedWallet);
+    } catch (error) {
+      console.error("Error updating wallet:", error);
+      res.status(500).json({ message: "Failed to update wallet" });
+    }
+  });
+
+  app.delete('/api/admin/wallets/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteWallet(id);
+      res.json({ message: "Wallet deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting wallet:", error);
+      res.status(500).json({ message: "Failed to delete wallet" });
+    }
+  });
+
+  // Admin transaction management
+  app.patch('/api/admin/transactions/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedTransaction = await storage.updateTransaction(id, updates);
+      res.json(updatedTransaction);
+    } catch (error) {
+      console.error("Error updating transaction:", error);
+      res.status(500).json({ message: "Failed to update transaction" });
+    }
+  });
+
+  app.delete('/api/admin/transactions/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteTransaction(id);
+      res.json({ message: "Transaction deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting transaction:", error);
+      res.status(500).json({ message: "Failed to delete transaction" });
+    }
+  });
+
+  // Admin investment management
+  app.patch('/api/admin/investments/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedInvestment = await storage.updateInvestmentAdmin(id, updates);
+      res.json(updatedInvestment);
+    } catch (error) {
+      console.error("Error updating investment:", error);
+      res.status(500).json({ message: "Failed to update investment" });
+    }
+  });
+
+  app.delete('/api/admin/investments/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteInvestment(id);
+      res.json({ message: "Investment deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting investment:", error);
+      res.status(500).json({ message: "Failed to delete investment" });
+    }
+  });
+
   // Email verification endpoint
   app.get('/api/verify-email', async (req, res) => {
     try {

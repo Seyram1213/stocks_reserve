@@ -49,6 +49,14 @@ export interface IStorage {
   getAllTransactions(): Promise<Transaction[]>;
   updateUserRole(userId: string, role: string): Promise<User>;
   deleteUser(userId: string): Promise<void>;
+  
+  // Admin CRUD operations
+  updateWallet(id: string, updates: Partial<Omit<Wallet, 'id' | 'createdAt'>>): Promise<Wallet>;
+  deleteWallet(id: string): Promise<void>;
+  updateTransaction(id: string, updates: Partial<Omit<Transaction, 'id' | 'createdAt'>>): Promise<Transaction>;
+  deleteTransaction(id: string): Promise<void>;
+  updateInvestmentAdmin(id: string, updates: Partial<Omit<Investment, 'id' | 'createdAt'>>): Promise<Investment>;
+  deleteInvestment(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -220,6 +228,46 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return verifiedUser;
+  }
+
+  // Admin CRUD operations
+  async updateWallet(id: string, updates: Partial<Omit<Wallet, 'id' | 'createdAt'>>): Promise<Wallet> {
+    const [updatedWallet] = await db
+      .update(wallets)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(wallets.id, id))
+      .returning();
+    return updatedWallet;
+  }
+
+  async deleteWallet(id: string): Promise<void> {
+    await db.delete(wallets).where(eq(wallets.id, id));
+  }
+
+  async updateTransaction(id: string, updates: Partial<Omit<Transaction, 'id' | 'createdAt'>>): Promise<Transaction> {
+    const [updatedTransaction] = await db
+      .update(transactions)
+      .set(updates)
+      .where(eq(transactions.id, id))
+      .returning();
+    return updatedTransaction;
+  }
+
+  async deleteTransaction(id: string): Promise<void> {
+    await db.delete(transactions).where(eq(transactions.id, id));
+  }
+
+  async updateInvestmentAdmin(id: string, updates: Partial<Omit<Investment, 'id' | 'createdAt'>>): Promise<Investment> {
+    const [updatedInvestment] = await db
+      .update(investments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(investments.id, id))
+      .returning();
+    return updatedInvestment;
+  }
+
+  async deleteInvestment(id: string): Promise<void> {
+    await db.delete(investments).where(eq(investments.id, id));
   }
 }
 

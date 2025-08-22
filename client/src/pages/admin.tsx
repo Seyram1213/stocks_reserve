@@ -8,15 +8,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { Shield, Users, Wallet, TrendingUp, Receipt, Trash2 } from "lucide-react";
+import { Shield, Users, Wallet, TrendingUp, Receipt, Trash2, Edit, Save, X } from "lucide-react";
 import type { User, Wallet as WalletType, Investment, Transaction } from "@shared/schema";
 
 export default function AdminPage() {
   const [, setLocation] = useLocation();
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
+  const [editingWallet, setEditingWallet] = useState<string | null>(null);
+  const [editingTransaction, setEditingTransaction] = useState<string | null>(null);
+  const [editingInvestment, setEditingInvestment] = useState<string | null>(null);
+  const [editValues, setEditValues] = useState<any>({});
 
   // Redirect if not admin
   useEffect(() => {
@@ -93,6 +100,96 @@ export default function AdminPage() {
     },
   });
 
+  // Wallet mutations
+  const updateWalletMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+      const res = await apiRequest("PATCH", `/api/admin/wallets/${id}`, updates);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/wallets"] });
+      setEditingWallet(null);
+      setEditValues({});
+      toast({ title: "Success", description: "Wallet updated successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteWalletMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/admin/wallets/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/wallets"] });
+      toast({ title: "Success", description: "Wallet deleted successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Delete Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  // Transaction mutations
+  const updateTransactionMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+      const res = await apiRequest("PATCH", `/api/admin/transactions/${id}`, updates);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      setEditingTransaction(null);
+      setEditValues({});
+      toast({ title: "Success", description: "Transaction updated successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteTransactionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/admin/transactions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      toast({ title: "Success", description: "Transaction deleted successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Delete Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  // Investment mutations
+  const updateInvestmentMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+      const res = await apiRequest("PATCH", `/api/admin/investments/${id}`, updates);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/investments"] });
+      setEditingInvestment(null);
+      setEditValues({});
+      toast({ title: "Success", description: "Investment updated successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteInvestmentMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/admin/investments/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/investments"] });
+      toast({ title: "Success", description: "Investment deleted successfully." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Delete Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
   const handleRoleToggle = (userId: string, currentRole: string | null) => {
     const newRole = currentRole === "admin" ? "user" : "admin";
     updateRoleMutation.mutate({ userId, role: newRole });
@@ -101,6 +198,30 @@ export default function AdminPage() {
   const handleDeleteUser = (userId: string) => {
     if (confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
       deleteUserMutation.mutate(userId);
+    }
+  };
+
+  const startEdit = (type: string, id: string, currentValues: any) => {
+    if (type === "wallet") setEditingWallet(id);
+    else if (type === "transaction") setEditingTransaction(id);
+    else if (type === "investment") setEditingInvestment(id);
+    setEditValues(currentValues);
+  };
+
+  const cancelEdit = () => {
+    setEditingWallet(null);
+    setEditingTransaction(null);
+    setEditingInvestment(null);
+    setEditValues({});
+  };
+
+  const saveEdit = (type: string, id: string) => {
+    if (type === "wallet") {
+      updateWalletMutation.mutate({ id, updates: editValues });
+    } else if (type === "transaction") {
+      updateTransactionMutation.mutate({ id, updates: editValues });
+    } else if (type === "investment") {
+      updateInvestmentMutation.mutate({ id, updates: editValues });
     }
   };
 
@@ -252,9 +373,9 @@ export default function AdminPage() {
           <TabsContent value="wallets">
             <Card>
               <CardHeader>
-                <CardTitle>Wallets Overview</CardTitle>
+                <CardTitle>Wallets Management</CardTitle>
                 <CardDescription>
-                  View all user wallets and balances
+                  View and edit user wallets and balances
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -266,6 +387,7 @@ export default function AdminPage() {
                       <TableHead>Balance</TableHead>
                       <TableHead>Currency</TableHead>
                       <TableHead>Created</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -273,9 +395,64 @@ export default function AdminPage() {
                       <TableRow key={wallet.id}>
                         <TableCell className="font-mono text-xs">{wallet.id}</TableCell>
                         <TableCell className="font-mono text-xs">{wallet.userId}</TableCell>
-                        <TableCell className="font-bold">${wallet.balance}</TableCell>
-                        <TableCell>{wallet.currency}</TableCell>
+                        <TableCell>
+                          {editingWallet === wallet.id ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={editValues.balance || wallet.balance}
+                              onChange={(e) => setEditValues({...editValues, balance: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            <span className="font-bold">${wallet.balance}</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingWallet === wallet.id ? (
+                            <Select 
+                              value={editValues.currency || wallet.currency} 
+                              onValueChange={(value) => setEditValues({...editValues, currency: value})}
+                            >
+                              <SelectTrigger className="w-20">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="USD">USD</SelectItem>
+                                <SelectItem value="EUR">EUR</SelectItem>
+                                <SelectItem value="GBP">GBP</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            wallet.currency
+                          )}
+                        </TableCell>
                         <TableCell>{new Date(wallet.createdAt!).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-2">
+                            {editingWallet === wallet.id ? (
+                              <>
+                                <Button size="sm" onClick={() => saveEdit("wallet", wallet.id!)} disabled={updateWalletMutation.isPending}>
+                                  <Save className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="outline" onClick={cancelEdit}>
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </>
+                            ) : (
+                              <>
+                                <Button size="sm" variant="outline" onClick={() => startEdit("wallet", wallet.id, wallet)}>
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => {
+                                  if (confirm("Delete this wallet?")) deleteWalletMutation.mutate(wallet.id);
+                                }}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -287,9 +464,9 @@ export default function AdminPage() {
           <TabsContent value="investments">
             <Card>
               <CardHeader>
-                <CardTitle>Investments Overview</CardTitle>
+                <CardTitle>Investments Management</CardTitle>
                 <CardDescription>
-                  View all user investments
+                  View and edit user investments
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -303,23 +480,142 @@ export default function AdminPage() {
                       <TableHead>Current Value</TableHead>
                       <TableHead>P&L</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {investments?.map((investment) => (
                       <TableRow key={investment.id}>
-                        <TableCell className="font-medium">{investment.assetSymbol}</TableCell>
-                        <TableCell>{investment.assetType}</TableCell>
-                        <TableCell>{investment.quantity}</TableCell>
-                        <TableCell>${investment.purchasePrice}</TableCell>
-                        <TableCell>${investment.totalValue}</TableCell>
-                        <TableCell className={parseFloat(investment.profitLoss) >= 0 ? "text-green-600" : "text-red-600"}>
-                          ${investment.profitLoss}
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Input
+                              value={editValues.assetSymbol || investment.assetSymbol}
+                              onChange={(e) => setEditValues({...editValues, assetSymbol: e.target.value})}
+                              className="w-20"
+                            />
+                          ) : (
+                            <span className="font-medium">{investment.assetSymbol}</span>
+                          )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={investment.isActive ? "default" : "secondary"}>
-                            {investment.isActive ? "Active" : "Inactive"}
-                          </Badge>
+                          {editingInvestment === investment.id ? (
+                            <Select 
+                              value={editValues.assetType || investment.assetType} 
+                              onValueChange={(value) => setEditValues({...editValues, assetType: value})}
+                            >
+                              <SelectTrigger className="w-28">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="crypto">Crypto</SelectItem>
+                                <SelectItem value="stock">Stock</SelectItem>
+                                <SelectItem value="real_estate">Real Estate</SelectItem>
+                                <SelectItem value="forex">Forex</SelectItem>
+                                <SelectItem value="commodity">Commodity</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            investment.assetType
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Input
+                              type="number"
+                              step="0.00001"
+                              value={editValues.quantity || investment.quantity}
+                              onChange={(e) => setEditValues({...editValues, quantity: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            investment.quantity
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={editValues.purchasePrice || investment.purchasePrice}
+                              onChange={(e) => setEditValues({...editValues, purchasePrice: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            `$${investment.purchasePrice}`
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={editValues.totalValue || investment.totalValue}
+                              onChange={(e) => setEditValues({...editValues, totalValue: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            `$${investment.totalValue}`
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={editValues.profitLoss || investment.profitLoss}
+                              onChange={(e) => setEditValues({...editValues, profitLoss: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            <span className={parseFloat(investment.profitLoss) >= 0 ? "text-green-600" : "text-red-600"}>
+                              ${investment.profitLoss}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingInvestment === investment.id ? (
+                            <Select 
+                              value={editValues.isActive !== undefined ? String(editValues.isActive) : String(investment.isActive)} 
+                              onValueChange={(value) => setEditValues({...editValues, isActive: value === "true"})}
+                            >
+                              <SelectTrigger className="w-20">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="true">Active</SelectItem>
+                                <SelectItem value="false">Inactive</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Badge variant={investment.isActive ? "default" : "secondary"}>
+                              {investment.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-2">
+                            {editingInvestment === investment.id ? (
+                              <>
+                                <Button size="sm" onClick={() => saveEdit("investment", investment.id)} disabled={updateInvestmentMutation.isPending}>
+                                  <Save className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="outline" onClick={cancelEdit}>
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </>
+                            ) : (
+                              <>
+                                <Button size="sm" variant="outline" onClick={() => startEdit("investment", investment.id, investment)}>
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => {
+                                  if (confirm("Delete this investment?")) deleteInvestmentMutation.mutate(investment.id);
+                                }}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -332,9 +628,9 @@ export default function AdminPage() {
           <TabsContent value="transactions">
             <Card>
               <CardHeader>
-                <CardTitle>Transactions Overview</CardTitle>
+                <CardTitle>Transactions Management</CardTitle>
                 <CardDescription>
-                  View all user transactions
+                  View and edit user transactions
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -348,6 +644,7 @@ export default function AdminPage() {
                       <TableHead>Status</TableHead>
                       <TableHead>Description</TableHead>
                       <TableHead>Date</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -355,19 +652,116 @@ export default function AdminPage() {
                       <TableRow key={transaction.id}>
                         <TableCell className="font-mono text-xs">{transaction.userId}</TableCell>
                         <TableCell>
-                          <Badge variant={transaction.type === "deposit" ? "default" : "secondary"}>
-                            {transaction.type}
-                          </Badge>
+                          {editingTransaction === transaction.id ? (
+                            <Select 
+                              value={editValues.type || transaction.type} 
+                              onValueChange={(value) => setEditValues({...editValues, type: value})}
+                            >
+                              <SelectTrigger className="w-24">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="deposit">Deposit</SelectItem>
+                                <SelectItem value="withdrawal">Withdrawal</SelectItem>
+                                <SelectItem value="investment">Investment</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Badge variant={transaction.type === "deposit" ? "default" : "secondary"}>
+                              {transaction.type}
+                            </Badge>
+                          )}
                         </TableCell>
-                        <TableCell>${transaction.amount}</TableCell>
-                        <TableCell>{transaction.currency}</TableCell>
                         <TableCell>
-                          <Badge variant={transaction.status === "completed" ? "default" : "secondary"}>
-                            {transaction.status}
-                          </Badge>
+                          {editingTransaction === transaction.id ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={editValues.amount || transaction.amount}
+                              onChange={(e) => setEditValues({...editValues, amount: e.target.value})}
+                              className="w-24"
+                            />
+                          ) : (
+                            `$${transaction.amount}`
+                          )}
                         </TableCell>
-                        <TableCell>{transaction.description}</TableCell>
+                        <TableCell>
+                          {editingTransaction === transaction.id ? (
+                            <Select 
+                              value={editValues.currency || transaction.currency} 
+                              onValueChange={(value) => setEditValues({...editValues, currency: value})}
+                            >
+                              <SelectTrigger className="w-20">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="USD">USD</SelectItem>
+                                <SelectItem value="EUR">EUR</SelectItem>
+                                <SelectItem value="GBP">GBP</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            transaction.currency
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingTransaction === transaction.id ? (
+                            <Select 
+                              value={editValues.status || transaction.status} 
+                              onValueChange={(value) => setEditValues({...editValues, status: value})}
+                            >
+                              <SelectTrigger className="w-24">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="completed">Completed</SelectItem>
+                                <SelectItem value="failed">Failed</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Badge variant={transaction.status === "completed" ? "default" : "secondary"}>
+                              {transaction.status}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {editingTransaction === transaction.id ? (
+                            <Input
+                              value={editValues.description || transaction.description}
+                              onChange={(e) => setEditValues({...editValues, description: e.target.value})}
+                              className="w-32"
+                            />
+                          ) : (
+                            transaction.description
+                          )}
+                        </TableCell>
                         <TableCell>{new Date(transaction.createdAt!).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-2">
+                            {editingTransaction === transaction.id ? (
+                              <>
+                                <Button size="sm" onClick={() => saveEdit("transaction", transaction.id)} disabled={updateTransactionMutation.isPending}>
+                                  <Save className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="outline" onClick={cancelEdit}>
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </>
+                            ) : (
+                              <>
+                                <Button size="sm" variant="outline" onClick={() => startEdit("transaction", transaction.id, transaction)}>
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => {
+                                  if (confirm("Delete this transaction?")) deleteTransactionMutation.mutate(transaction.id);
+                                }}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
