@@ -112,10 +112,10 @@ export function setupLocalAuth(app: Express) {
         role: "user", // Default to user role
       });
 
-      // Create wallet for new user with starting funds
+      // Create wallet for new user
       await storage.createWallet({
         userId: user.id,
-        balance: "10000", // $10,000 starting funds for demo
+        balance: "0", // Users start with $0
         currency: "USD",
       });
 
