@@ -120,10 +120,10 @@ export default function Hero() {
                 <Button 
                   variant="outline"
                   className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-brand-blue transition-colors"
-                  onClick={() => window.location.href = '/wallet'}
-                  data-testid="button-hero-portfolio"
+                  onClick={() => window.location.href = '/about'}
+                  data-testid="button-hero-about"
                 >
-                  View Portfolio
+                  About Us
                 </Button>
               </>
             ) : !isLoading ? (
