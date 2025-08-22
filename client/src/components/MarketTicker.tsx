@@ -60,7 +60,7 @@ export default function MarketTicker() {
             <span className="ml-2 text-xs text-gray-500">Updated every 30 seconds</span>
           </div>
           <div className="flex overflow-x-auto space-x-6 pb-2 scrollbar-hide">
-            {cryptoData && Object.entries(cryptoData).map(([key, crypto]: [string, any]) => {
+            {cryptoData && Object.entries(cryptoData as Record<string, CryptoData>).map(([key, crypto]) => {
               const Icon = cryptoIcons[crypto.symbol] || Coins;
               const isPositive = crypto.change >= 0;
               

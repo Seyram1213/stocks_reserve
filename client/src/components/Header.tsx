@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, TrendingUp, Menu, X } from "lucide-react";
+import { ChevronDown, TrendingUp, Menu, X, Wallet } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -45,6 +45,20 @@ export default function Header() {
             >
               Home
             </Link>
+            
+            {/* Wallet Link - Only for authenticated users */}
+            {!isLoading && isAuthenticated && (
+              <Link 
+                href="/wallet" 
+                className={`transition-colors font-medium flex items-center gap-1 ${
+                  isActive('/wallet') ? 'text-brand-blue' : 'text-gray-700 hover:text-brand-blue'
+                }`}
+                data-testid="link-wallet"
+              >
+                <Wallet className="h-4 w-4" />
+                Wallet
+              </Link>
+            )}
             
             {/* Company Dropdown */}
             <DropdownMenu>
@@ -161,6 +175,15 @@ export default function Header() {
               <Link href="/" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-home">
                 Home
               </Link>
+              
+              {/* Mobile Wallet Link - Only for authenticated users */}
+              {!isLoading && isAuthenticated && (
+                <Link href="/wallet" className="text-gray-700 hover:text-brand-blue font-medium flex items-center gap-2" data-testid="mobile-link-wallet">
+                  <Wallet className="h-4 w-4" />
+                  My Wallet
+                </Link>
+              )}
+              
               <Link href="/about" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-about">
                 About Us
               </Link>

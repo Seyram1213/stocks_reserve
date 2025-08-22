@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import type { User, Wallet, Investment, Transaction } from "@shared/schema";
 import Header from "@/components/Header";
 import MarketTicker from "@/components/MarketTicker";
 import Footer from "@/components/Footer";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Wallet, TrendingUp, DollarSign, PlusCircle } from "lucide-react";
+import { Wallet as WalletIcon, TrendingUp, DollarSign, PlusCircle } from "lucide-react";
 import { useState } from "react";
 
 export default function Home() {
@@ -37,7 +38,7 @@ export default function Home() {
   }, [isAuthenticated, isLoading, toast]);
 
   // Fetch wallet data
-  const { data: wallet, isLoading: walletLoading } = useQuery({
+  const { data: wallet, isLoading: walletLoading } = useQuery<Wallet>({
     queryKey: ["/api/wallet"],
     enabled: !!isAuthenticated,
     retry: (failureCount, error) => {
@@ -49,7 +50,7 @@ export default function Home() {
   });
 
   // Fetch investments
-  const { data: investments, isLoading: investmentsLoading } = useQuery({
+  const { data: investments, isLoading: investmentsLoading } = useQuery<Investment[]>({
     queryKey: ["/api/investments"],
     enabled: !!isAuthenticated,
     retry: (failureCount, error) => {
@@ -61,7 +62,7 @@ export default function Home() {
   });
 
   // Fetch transactions
-  const { data: transactions, isLoading: transactionsLoading } = useQuery({
+  const { data: transactions, isLoading: transactionsLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
     enabled: !!isAuthenticated,
     retry: (failureCount, error) => {
@@ -179,7 +180,7 @@ export default function Home() {
           <Card data-testid="wallet-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Wallet Balance</CardTitle>
-              <Wallet className="h-4 w-4 text-muted-foreground" />
+              <WalletIcon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="wallet-balance">
@@ -301,7 +302,7 @@ export default function Home() {
                           ${parseFloat(transaction.amount).toFixed(2)}
                         </p>
                         <p className="text-xs text-gray-500">
-                          {new Date(transaction.createdAt).toLocaleDateString()}
+                          {transaction.createdAt ? new Date(transaction.createdAt).toLocaleDateString() : 'N/A'}
                         </p>
                       </div>
                     </div>
