@@ -1,119 +1,111 @@
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useState, useRef } from "react";
+import { useState, useEffect } from "react";
 
 export default function Hero() {
   const { isAuthenticated, isLoading } = useAuth();
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-  const [showVideo, setShowVideo] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const togglePlayPause = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
+  // Multiple hero images showcasing different aspects
+  const heroImages = [
+    {
+      url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      title: 'Cryptocurrency Trading',
+      description: 'Advanced trading tools and real-time market data'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      title: 'Portfolio Management',
+      description: 'Track and manage your investments efficiently'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      title: 'Financial Growth',
+      description: 'Build wealth with our comprehensive platform'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      title: 'Market Analytics',
+      description: 'Data-driven insights for smarter decisions'
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      title: 'Investment Success',
+      description: 'Join thousands of successful investors'
     }
+  ];
+
+  // Auto-advance images every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
+
+  const nextImage = () => {
+    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
   };
 
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
-
-  const handleVideoError = () => {
-    setShowVideo(false);
+  const prevImage = () => {
+    setCurrentImageIndex((prevIndex) => (prevIndex - 1 + heroImages.length) % heroImages.length);
   };
 
   return (
-    <section className="relative bg-gradient-to-r from-brand-navy to-brand-blue" data-testid="hero-section">
+    <section className="relative bg-gradient-to-r from-brand-navy to-brand-blue overflow-hidden" data-testid="hero-section">
       {/* Background overlay */}
-      <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+      <div className="absolute inset-0 bg-black bg-opacity-40"></div>
       
-      {/* Background video */}
-      {showVideo && (
-        <video
-          ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover"
-          autoPlay
-          muted={isMuted}
-          loop
-          playsInline
-          onError={handleVideoError}
-          data-testid="hero-video"
-        >
-          <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
-          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
-          {/* Fallback message for browsers that don't support video */}
-          Your browser does not support the video tag.
-        </video>
-      )}
-      
-      {/* Fallback background image */}
-      {!showVideo && (
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat" 
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080')`
-          }}
-        ></div>
-      )}
+      {/* Background Images Carousel */}
+      <div className="absolute inset-0">
+        {heroImages.map((image, index) => (
+          <div
+            key={index}
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ${
+              index === currentImageIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url('${image.url}')`
+            }}
+            data-testid={`hero-image-${index}`}
+          ></div>
+        ))}
+      </div>
 
-      {/* Video Controls */}
-      {showVideo && (
-        <div className="absolute bottom-4 right-4 flex gap-2 z-10">
+      {/* Image Navigation Dots */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+        {heroImages.map((_, index) => (
           <button
-            onClick={togglePlayPause}
-            className="bg-black bg-opacity-50 hover:bg-opacity-70 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors"
-            data-testid="button-video-play-pause"
-            aria-label={isPlaying ? "Pause video" : "Play video"}
-          >
-            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </button>
-          <button
-            onClick={toggleMute}
-            className="bg-black bg-opacity-50 hover:bg-opacity-70 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors"
-            data-testid="button-video-mute"
-            aria-label={isMuted ? "Unmute video" : "Mute video"}
-          >
-            {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-        </div>
-      )}
+            key={index}
+            onClick={() => setCurrentImageIndex(index)}
+            className={`w-3 h-3 rounded-full transition-colors ${
+              index === currentImageIndex 
+                ? 'bg-white' 
+                : 'bg-white bg-opacity-50 hover:bg-opacity-75'
+            }`}
+            data-testid={`hero-dot-${index}`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div>
       
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 z-10">
         <div className="max-w-3xl">
-          {/* Video Description Badge */}
-          {showVideo && (
-            <div className="inline-flex items-center gap-2 bg-white bg-opacity-20 backdrop-blur-sm text-white px-4 py-2 rounded-full mb-4" data-testid="video-badge">
-              <Play className="h-4 w-4" />
-              <span className="text-sm font-medium">Watch our platform overview</span>
-            </div>
-          )}
+          {/* Current Image Badge */}
+          <div className="inline-flex items-center gap-2 bg-white bg-opacity-20 backdrop-blur-sm text-white px-4 py-2 rounded-full mb-4" data-testid="image-badge">
+            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <span className="text-sm font-medium">{heroImages[currentImageIndex].title}</span>
+          </div>
           
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight" data-testid="hero-title">
             Trusted Excellence, <br/>
             <span className="text-blue-300">Decade Strong</span>
           </h1>
           <p className="text-xl text-gray-200 mb-8 leading-relaxed" data-testid="hero-description">
-            {showVideo ? (
-              <>
-                Watch how our comprehensive cryptocurrency platform works. 
-                Build your portfolio with confidence and join thousands of successful investors worldwide.
-              </>
-            ) : (
-              <>
-                Invest in the future of finance with our comprehensive cryptocurrency platform. 
-                Build your portfolio with confidence and join thousands of successful investors.
-              </>
-            )}
+            {heroImages[currentImageIndex].description}. 
+            Build your portfolio with confidence and join thousands of successful investors worldwide.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             {!isLoading && !isAuthenticated ? (
@@ -158,16 +150,20 @@ export default function Hero() {
       {/* Navigation Arrows */}
       <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
         <button 
+          onClick={prevImage}
           className="bg-white bg-opacity-20 hover:bg-opacity-30 text-white w-12 h-12 rounded-full flex items-center justify-center transition-colors"
           data-testid="button-hero-prev"
+          aria-label="Previous image"
         >
           <ChevronLeft />
         </button>
       </div>
       <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
         <button 
+          onClick={nextImage}
           className="bg-white bg-opacity-20 hover:bg-opacity-30 text-white w-12 h-12 rounded-full flex items-center justify-center transition-colors"
           data-testid="button-hero-next"
+          aria-label="Next image"
         >
           <ChevronRight />
         </button>
