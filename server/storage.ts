@@ -37,6 +37,14 @@ export interface IStorage {
   // Transaction operations
   getUserTransactions(userId: string, limit?: number): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
+
+  // Admin operations
+  getAllUsers(): Promise<User[]>;
+  getAllWallets(): Promise<Wallet[]>;
+  getAllInvestments(): Promise<Investment[]>;
+  getAllTransactions(): Promise<Transaction[]>;
+  updateUserRole(userId: string, role: string): Promise<User>;
+  deleteUser(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -134,6 +142,36 @@ export class DatabaseStorage implements IStorage {
   async createTransaction(transaction: InsertTransaction): Promise<Transaction> {
     const [newTransaction] = await db.insert(transactions).values(transaction).returning();
     return newTransaction;
+  }
+
+  // Admin operations
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async getAllWallets(): Promise<Wallet[]> {
+    return await db.select().from(wallets).orderBy(desc(wallets.createdAt));
+  }
+
+  async getAllInvestments(): Promise<Investment[]> {
+    return await db.select().from(investments).orderBy(desc(investments.createdAt));
+  }
+
+  async getAllTransactions(): Promise<Transaction[]> {
+    return await db.select().from(transactions).orderBy(desc(transactions.createdAt));
+  }
+
+  async updateUserRole(userId: string, role: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ role, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
+  }
+
+  async deleteUser(userId: string): Promise<void> {
+    await db.delete(users).where(eq(users.id, userId));
   }
 }
 

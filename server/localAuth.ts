@@ -109,6 +109,7 @@ export function setupLocalAuth(app: Express) {
         firstName: firstName || null,
         lastName: lastName || null,
         profileImageUrl: null,
+        role: "user", // Default to user role
       });
 
       // Create wallet for new user

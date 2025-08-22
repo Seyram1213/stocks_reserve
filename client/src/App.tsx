@@ -12,6 +12,7 @@ import Services from "@/pages/services";
 import Contact from "@/pages/contact";
 import Wallet from "@/pages/wallet";
 import Auth from "@/pages/auth";
+import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -34,6 +35,7 @@ function Router() {
           <Route path="/services" component={Services} />
           <Route path="/contact" component={Contact} />
           <Route path="/wallet" component={Wallet} />
+          <Route path="/admin" component={Admin} />
         </>
       )}
       <Route component={NotFound} />
