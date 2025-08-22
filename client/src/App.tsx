@@ -11,6 +11,7 @@ import About from "@/pages/about";
 import Services from "@/pages/services";
 import Contact from "@/pages/contact";
 import Wallet from "@/pages/wallet";
+import Auth from "@/pages/auth";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -18,6 +19,7 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/auth" component={Auth} />
       {isLoading || !isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />

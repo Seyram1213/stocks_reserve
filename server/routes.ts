@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupLocalAuth, requireAuth } from "./localAuth";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -55,23 +55,8 @@ async function fetchCryptoData() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Setup local authentication
+  setupLocalAuth(app);
 
   // Cryptocurrency market data
   app.get('/api/market/crypto', async (req, res) => {
@@ -88,9 +73,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Wallet routes
-  app.get('/api/wallet', isAuthenticated, async (req: any, res) => {
+  app.get('/api/wallet', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       let wallet = await storage.getUserWallet(userId);
       
       // Create wallet if it doesn't exist
@@ -109,9 +94,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/wallet/balance', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/wallet/balance', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { amount } = req.body;
       
       if (!amount || isNaN(parseFloat(amount))) {
@@ -145,9 +130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Investment routes
-  app.get('/api/investments', isAuthenticated, async (req: any, res) => {
+  app.get('/api/investments', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const investments = await storage.getUserInvestments(userId);
       res.json(investments);
     } catch (error) {
@@ -156,9 +141,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/investments', isAuthenticated, async (req: any, res) => {
+  app.post('/api/investments', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const investmentData = insertInvestmentSchema.parse(req.body);
       
       const wallet = await storage.getUserWallet(userId);
@@ -215,9 +200,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Transaction routes
-  app.get('/api/transactions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/transactions', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const limit = parseInt(req.query.limit as string) || 50;
       const transactions = await storage.getUserTransactions(userId, limit);
       res.json(transactions);

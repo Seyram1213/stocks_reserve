@@ -4,11 +4,50 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, TrendingUp, Menu, X, Wallet } from "lucide-react";
+import { ChevronDown, TrendingUp, Menu, X, Wallet, LogOut, User } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+
+function AuthUserMenu() {
+  const { user, logoutMutation } = useAuth();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="flex items-center gap-2" data-testid="button-user-menu">
+          <User className="h-4 w-4" />
+          {user?.firstName || user?.username}
+          <ChevronDown className="h-3 w-3" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link href="/wallet" className="flex items-center gap-2">
+            <Wallet className="h-4 w-4" />
+            My Wallet
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={handleLogout}
+          disabled={logoutMutation.isPending}
+          className="flex items-center gap-2 text-red-600"
+          data-testid="button-logout"
+        >
+          <LogOut className="h-4 w-4" />
+          {logoutMutation.isPending ? "Logging out..." : "Logout"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export default function Header() {
   const [location] = useLocation();
@@ -139,21 +178,16 @@ export default function Header() {
             </select>
             
             {!isLoading && !isAuthenticated ? (
-              <Button 
-                className="bg-brand-blue hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                onClick={() => window.location.href = '/api/login'}
-                data-testid="button-get-started"
-              >
-                Get Started
-              </Button>
+              <Link href="/auth">
+                <Button 
+                  className="bg-brand-blue hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                  data-testid="button-get-started"
+                >
+                  Get Started
+                </Button>
+              </Link>
             ) : !isLoading ? (
-              <Button 
-                variant="outline"
-                onClick={() => window.location.href = '/api/logout'}
-                data-testid="button-logout"
-              >
-                Logout
-              </Button>
+              <AuthUserMenu />
             ) : null}
 
             {/* Mobile Menu Button */}
