@@ -86,10 +86,18 @@ export function setupLocalAuth(app: Express) {
     try {
       const { username, email, password, firstName, lastName } = req.body;
 
-      // Check if user already exists
+      // Check if username already exists
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
+      }
+
+      // Check if email already exists
+      if (email) {
+        const existingEmailUser = await storage.getUserByEmail(email);
+        if (existingEmailUser) {
+          return res.status(400).json({ message: "Email address already registered" });
+        }
       }
 
       // Hash password and create user
