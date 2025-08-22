@@ -1,3 +1,6 @@
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import ChatWidget from "@/components/ChatWidget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -5,7 +8,8 @@ import { FileText, Shield, CheckCircle, AlertTriangle } from "lucide-react";
 
 export default function PlansPolicy() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gray-50" data-testid="plans-policy-page">
+      <Header />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header Section */}
         <div className="text-center mb-16" data-testid="plans-header">
@@ -250,6 +254,9 @@ export default function PlansPolicy() {
           </div>
         </div>
       </div>
+      
+      <Footer />
+      <ChatWidget />
     </div>
   );
 }

@@ -1,3 +1,6 @@
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import ChatWidget from "@/components/ChatWidget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -100,7 +103,8 @@ export default function NewsAnnouncements() {
   const regularNews = newsItems.filter(item => !item.featured);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gray-50" data-testid="news-announcements-page">
+      <Header />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header Section */}
         <div className="text-center mb-16" data-testid="news-header">
@@ -227,6 +231,9 @@ export default function NewsAnnouncements() {
           </div>
         </div>
       </div>
+      
+      <Footer />
+      <ChatWidget />
     </div>
   );
 }
