@@ -70,7 +70,28 @@ export default function AuthPage() {
   const onLogin = (data: LoginData) => {
     loginMutation.mutate(data, {
       onError: (error: any) => {
-        setLoginErrorMessage(error.message || "Invalid username or password. Please check your credentials and try again.");
+        // Clean up error message - remove HTTP status codes and JSON formatting
+        let cleanMessage = "Invalid username or password. Please check your credentials and try again.";
+        
+        if (error.message) {
+          const message = error.message.toString();
+          if (message.includes("Invalid username or password")) {
+            cleanMessage = "Invalid username or password. Please check your credentials and try again.";
+          } else if (message.includes("401:")) {
+            // Remove "401:" prefix and parse JSON if present
+            const cleanedMessage = message.replace(/^401:\s*/, '');
+            try {
+              const parsed = JSON.parse(cleanedMessage);
+              cleanMessage = parsed.message || cleanMessage;
+            } catch {
+              cleanMessage = cleanedMessage.replace(/[{}",]/g, '').replace(/message:/, '').trim();
+            }
+          } else {
+            cleanMessage = message;
+          }
+        }
+        
+        setLoginErrorMessage(cleanMessage);
         setLoginErrorOpen(true);
       }
     });
