@@ -149,18 +149,16 @@ export function setupLocalAuth(app: Express) {
         });
       }
 
-      // If no email, just log in the user
-      req.login(user, (err) => {
-        if (err) return next(err);
-        res.status(201).json({
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          role: user.role,
-          isEmailVerified: user.isEmailVerified,
-        });
+      // If no email, still require verification for security
+      res.status(201).json({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isEmailVerified: false,
+        message: "Registration successful! Please contact support for account activation since no email was provided."
       });
     } catch (error) {
       console.error("Registration error:", error);
@@ -178,8 +176,8 @@ export function setupLocalAuth(app: Express) {
         return res.status(401).json({ message: info?.message || "Invalid credentials" });
       }
 
-      // Check if email is verified (only if user has an email)
-      if (user.email && !user.isEmailVerified) {
+      // Check if email is verified - required for all users
+      if (!user.isEmailVerified) {
         return res.status(401).json({ 
           message: "Please verify your email address before logging in. Check your inbox for the verification link." 
         });
