@@ -5,17 +5,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema } from "@shared/schema";
 import type { LoginData, RegisterData } from "@shared/schema";
 import { useLocation } from "wouter";
-import { Loader2, TrendingUp, Shield, DollarSign } from "lucide-react";
+import { Loader2, TrendingUp, Shield, DollarSign, AlertCircle, CheckCircle, KeyRound } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { z } from "zod";
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+});
+
+type ForgotPasswordData = z.infer<typeof forgotPasswordSchema>;
 
 export default function AuthPage() {
   const [, setLocation] = useLocation();
   const { user, isLoading, loginMutation, registerMutation } = useAuth();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("login");
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
+  const [forgotPasswordSent, setForgotPasswordSent] = useState(false);
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -43,12 +58,39 @@ export default function AuthPage() {
     },
   });
 
+  const forgotPasswordForm = useForm<ForgotPasswordData>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
   const onLogin = (data: LoginData) => {
     loginMutation.mutate(data);
   };
 
   const onRegister = (data: RegisterData) => {
     registerMutation.mutate(data);
+  };
+
+  const onForgotPassword = async (data: ForgotPasswordData) => {
+    setForgotPasswordLoading(true);
+    try {
+      await apiRequest("POST", "/api/forgot-password", data);
+      setForgotPasswordSent(true);
+      toast({
+        title: "Reset Link Sent",
+        description: "If an account with that email exists, a password reset link has been sent.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send reset email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setForgotPasswordLoading(false);
+    }
   };
 
   if (isLoading) {
@@ -115,6 +157,16 @@ export default function AuthPage() {
                         </p>
                       )}
                     </div>
+
+                    {/* Login Error Display */}
+                    {loginMutation.isError && (
+                      <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>
+                          {loginMutation.error?.message || "Invalid username or password. Please check your credentials and try again."}
+                        </AlertDescription>
+                      </Alert>
+                    )}
                     
                     <Button
                       type="submit"
@@ -131,6 +183,102 @@ export default function AuthPage() {
                         "Sign In"
                       )}
                     </Button>
+
+                    {/* Forgot Password Link */}
+                    <div className="text-center">
+                      <Dialog open={forgotPasswordOpen} onOpenChange={setForgotPasswordOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="link" 
+                            className="text-sm text-blue-600 hover:text-blue-800 p-0 h-auto"
+                            data-testid="button-forgot-password"
+                          >
+                            Forgot your password?
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                              <KeyRound className="h-6 w-6 text-blue-600" />
+                            </div>
+                            <DialogTitle className="text-center">Reset Your Password</DialogTitle>
+                            <DialogDescription className="text-center">
+                              Enter your email address and we'll send you a link to reset your password.
+                            </DialogDescription>
+                          </DialogHeader>
+                          
+                          {forgotPasswordSent ? (
+                            <div className="text-center space-y-4">
+                              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                                <CheckCircle className="h-8 w-8 text-green-600" />
+                              </div>
+                              <div>
+                                <h3 className="font-semibold text-gray-900">Check Your Email</h3>
+                                <p className="text-sm text-gray-600 mt-2">
+                                  If an account with that email exists, we've sent a password reset link.
+                                </p>
+                              </div>
+                              <Button 
+                                onClick={() => {
+                                  setForgotPasswordOpen(false);
+                                  setForgotPasswordSent(false);
+                                  forgotPasswordForm.reset();
+                                }}
+                                className="w-full"
+                                data-testid="button-close-forgot-password"
+                              >
+                                Close
+                              </Button>
+                            </div>
+                          ) : (
+                            <form onSubmit={forgotPasswordForm.handleSubmit(onForgotPassword)} className="space-y-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="forgot-email">Email Address</Label>
+                                <Input
+                                  id="forgot-email"
+                                  type="email"
+                                  placeholder="Enter your email address"
+                                  {...forgotPasswordForm.register("email")}
+                                  data-testid="input-forgot-email"
+                                />
+                                {forgotPasswordForm.formState.errors.email && (
+                                  <p className="text-sm text-red-600">
+                                    {forgotPasswordForm.formState.errors.email.message}
+                                  </p>
+                                )}
+                              </div>
+                              
+                              <div className="flex space-x-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => setForgotPasswordOpen(false)}
+                                  className="flex-1"
+                                  data-testid="button-cancel-forgot-password"
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  type="submit"
+                                  disabled={forgotPasswordLoading}
+                                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                  data-testid="button-send-reset-email"
+                                >
+                                  {forgotPasswordLoading ? (
+                                    <>
+                                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                      Sending...
+                                    </>
+                                  ) : (
+                                    "Send Reset Link"
+                                  )}
+                                </Button>
+                              </div>
+                            </form>
+                          )}
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </form>
                 </CardContent>
               </Card>
@@ -213,6 +361,16 @@ export default function AuthPage() {
                         </p>
                       )}
                     </div>
+
+                    {/* Registration Error Display */}
+                    {registerMutation.isError && (
+                      <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>
+                          {registerMutation.error?.message || "Registration failed. Please check your information and try again."}
+                        </AlertDescription>
+                      </Alert>
+                    )}
                     
                     <Button
                       type="submit"
