@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupLocalAuth, requireAuth } from "./localAuth";
 import { requireAdmin } from "./adminAuth";
-import { sendWelcomeEmail, sendVerificationEmail, generateVerificationToken } from "./emailService";
+import { sendWelcomeEmail, sendVerificationEmail, generateVerificationToken, sendPasswordResetEmail } from "./emailService";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -543,6 +543,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Reset verification error:", error);
       res.status(500).json({ message: "Failed to reset email verification" });
+    }
+  });
+
+  // Request password reset
+  app.post('/api/forgot-password', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Don't reveal if email exists for security
+        return res.status(200).json({ 
+          message: "If an account with that email exists, a password reset link has been sent." 
+        });
+      }
+
+      // Generate password reset token (1 hour expiry for security)
+      const resetToken = generateVerificationToken();
+      const tokenExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      // Update user with reset token
+      await storage.updateUserPasswordResetToken(user.id, resetToken, tokenExpires);
+
+      // Send password reset email
+      const emailSent = await sendPasswordResetEmail(email, user.username, resetToken);
+      
+      if (!emailSent) {
+        console.error("Failed to send password reset email to:", email);
+      }
+
+      res.status(200).json({ 
+        message: "If an account with that email exists, a password reset link has been sent." 
+      });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+
+  // Reset password with token
+  app.post('/api/reset-password', async (req, res) => {
+    try {
+      const { token, newPassword } = req.body;
+      
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters long" });
+      }
+
+      const user = await storage.getUserByPasswordResetToken(token);
+      
+      if (!user) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      // Hash the new password
+      const { hashPassword } = await import('./localAuth');
+      const hashedPassword = await hashPassword(newPassword);
+
+      // Update user password and clear reset token
+      await storage.updateUserPassword(user.id, hashedPassword);
+
+      res.status(200).json({ 
+        message: "Password reset successfully. You can now log in with your new password." 
+      });
+    } catch (error) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
     }
   });
 

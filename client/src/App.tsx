@@ -13,6 +13,7 @@ import Contact from "@/pages/contact";
 import Wallet from "@/pages/wallet";
 import Auth from "@/pages/auth";
 import Admin from "@/pages/admin";
+import ResetPassword from "@/pages/reset-password";
 import NotFound from "@/pages/not-found";
 import PlansPolicy from "@/pages/plans-policy";
 import NewsAnnouncements from "@/pages/news-announcements";
@@ -25,6 +26,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/auth" component={Auth} />
+      <Route path="/reset-password" component={ResetPassword} />
       {isLoading || !isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />

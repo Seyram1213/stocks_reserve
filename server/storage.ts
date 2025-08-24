@@ -43,6 +43,11 @@ export interface IStorage {
   verifyUserEmail(token: string): Promise<User | null>;
   resetEmailVerification(userId: string): Promise<User>;
 
+  // Password reset operations
+  updateUserPasswordResetToken(userId: string, token: string, expires: Date): Promise<User>;
+  getUserByPasswordResetToken(token: string): Promise<User | null>;
+  updateUserPassword(userId: string, hashedPassword: string): Promise<User>;
+
   // Admin operations
   getAllUsers(): Promise<User[]>;
   getAllWallets(): Promise<Wallet[]>;
@@ -243,6 +248,52 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return resetUser;
+  }
+
+  // Password reset operations
+  async updateUserPasswordResetToken(userId: string, token: string, expires: Date): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ 
+        passwordResetToken: token,
+        passwordResetExpires: expires,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
+  }
+
+  async getUserByPasswordResetToken(token: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.passwordResetToken, token));
+    
+    if (!user || !user.passwordResetExpires) {
+      return null;
+    }
+
+    // Check if token is expired
+    if (new Date() > user.passwordResetExpires) {
+      return null;
+    }
+
+    return user;
+  }
+
+  async updateUserPassword(userId: string, hashedPassword: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        password: hashedPassword,
+        passwordResetToken: null,
+        passwordResetExpires: null,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
   }
 
   // Admin CRUD operations
