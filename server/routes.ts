@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupLocalAuth, requireAuth } from "./localAuth";
 import { requireAdmin } from "./adminAuth";
-import { sendWelcomeEmail } from "./emailService";
+import { sendWelcomeEmail, sendVerificationEmail, generateVerificationToken } from "./emailService";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -474,6 +474,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
           </body>
         </html>
       `);
+    }
+  });
+
+  // Resend verification email endpoint
+  app.post('/api/resend-verification', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (user.isEmailVerified) {
+        return res.status(400).json({ message: "Email is already verified" });
+      }
+
+      // Generate new verification token
+      const verificationToken = generateVerificationToken();
+      const tokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+      // Update user with new verification token
+      await storage.updateUserVerificationToken(user.id, verificationToken, tokenExpires);
+
+      // Send verification email
+      const emailSent = await sendVerificationEmail(email, user.username, verificationToken);
+      
+      if (!emailSent) {
+        return res.status(500).json({ message: "Failed to send verification email" });
+      }
+
+      res.status(200).json({ 
+        message: "Verification email sent successfully. Please check your email." 
+      });
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      res.status(500).json({ message: "Failed to resend verification email" });
+    }
+  });
+
+  // Reset email verification status (admin only)
+  app.post('/api/reset-verification/:userId', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const resetUser = await storage.resetEmailVerification(userId);
+      
+      res.status(200).json({ 
+        message: "Email verification reset successfully",
+        user: {
+          id: resetUser.id,
+          username: resetUser.username,
+          email: resetUser.email,
+          isEmailVerified: resetUser.isEmailVerified
+        }
+      });
+    } catch (error) {
+      console.error("Reset verification error:", error);
+      res.status(500).json({ message: "Failed to reset email verification" });
     }
   });
 

@@ -41,6 +41,7 @@ export interface IStorage {
   // Email verification operations
   updateUserVerificationToken(userId: string, token: string, expires: Date): Promise<User>;
   verifyUserEmail(token: string): Promise<User | null>;
+  resetEmailVerification(userId: string): Promise<User>;
 
   // Admin operations
   getAllUsers(): Promise<User[]>;
@@ -228,6 +229,20 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return verifiedUser;
+  }
+
+  async resetEmailVerification(userId: string): Promise<User> {
+    const [resetUser] = await db
+      .update(users)
+      .set({
+        isEmailVerified: false,
+        emailVerificationToken: null,
+        emailVerificationExpires: null,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return resetUser;
   }
 
   // Admin CRUD operations
