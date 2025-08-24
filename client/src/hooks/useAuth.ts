@@ -23,13 +23,7 @@ export function useAuth() {
         description: "You have successfully logged in.",
       });
     },
-    onError: (error: Error) => {
-      toast({
-        title: "Login failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
+    // onError removed - handled in auth page with custom popup
   });
 
   const registerMutation = useMutation({

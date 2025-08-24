@@ -31,6 +31,8 @@ export default function AuthPage() {
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
   const [forgotPasswordSent, setForgotPasswordSent] = useState(false);
+  const [loginErrorOpen, setLoginErrorOpen] = useState(false);
+  const [loginErrorMessage, setLoginErrorMessage] = useState("");
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -66,7 +68,12 @@ export default function AuthPage() {
   });
 
   const onLogin = (data: LoginData) => {
-    loginMutation.mutate(data);
+    loginMutation.mutate(data, {
+      onError: (error: any) => {
+        setLoginErrorMessage(error.message || "Invalid username or password. Please check your credentials and try again.");
+        setLoginErrorOpen(true);
+      }
+    });
   };
 
   const onRegister = (data: RegisterData) => {
@@ -158,15 +165,6 @@ export default function AuthPage() {
                       )}
                     </div>
 
-                    {/* Login Error Display */}
-                    {loginMutation.isError && (
-                      <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertDescription>
-                          {loginMutation.error?.message || "Invalid username or password. Please check your credentials and try again."}
-                        </AlertDescription>
-                      </Alert>
-                    )}
                     
                     <Button
                       type="submit"
@@ -279,6 +277,30 @@ export default function AuthPage() {
                         </DialogContent>
                       </Dialog>
                     </div>
+
+                    {/* Login Error Popup Dialog */}
+                    <Dialog open={loginErrorOpen} onOpenChange={setLoginErrorOpen}>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <AlertCircle className="h-6 w-6 text-red-600" />
+                          </div>
+                          <DialogTitle className="text-center">Login Failed</DialogTitle>
+                          <DialogDescription className="text-center">
+                            {loginErrorMessage}
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="flex justify-center">
+                          <Button 
+                            onClick={() => setLoginErrorOpen(false)}
+                            className="w-full max-w-xs"
+                            data-testid="button-close-login-error"
+                          >
+                            Try Again
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
                   </form>
                 </CardContent>
               </Card>
