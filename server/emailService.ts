@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import crypto from 'crypto';
 
 // Email service configuration
 const createTransporter = () => {
@@ -15,6 +16,76 @@ const createTransporter = () => {
   });
 };
 
+// Generate verification token
+export function generateVerificationToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// Send verification email
+export async function sendVerificationEmail(
+  to: string,
+  username: string,
+  verificationToken: string
+): Promise<boolean> {
+  try {
+    const transporter = createTransporter();
+    
+    const verificationUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/api/verify-email?token=${verificationToken}`;
+    
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: to,
+      subject: 'Verify Your Stocks Reserve Account',
+      html: `
+        <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;">
+          <div style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">Stocks Reserve</h1>
+            <p style="color: #e0e7ff; margin: 10px 0 0 0;">Welcome to the Future of Investment</p>
+          </div>
+          
+          <div style="padding: 40px 30px; background: #ffffff;">
+            <h2 style="color: #1f2937; margin-bottom: 20px;">Welcome, ${username}!</h2>
+            
+            <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
+              Thank you for registering with Stocks Reserve. To complete your account setup and start investing, 
+              please verify your email address by clicking the button below:
+            </p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${verificationUrl}" 
+                 style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; 
+                        border-radius: 8px; font-weight: bold; display: inline-block;">
+                Verify Email Address
+              </a>
+            </div>
+            
+            <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">
+              If the button doesn't work, copy and paste this link into your browser:<br>
+              <a href="${verificationUrl}" style="color: #1e40af; word-break: break-all;">${verificationUrl}</a>
+            </p>
+            
+            <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+              This verification link will expire in 24 hours. If you didn't create an account with Stocks Reserve, 
+              please ignore this email.
+            </p>
+          </div>
+          
+          <div style="background: #f9fafb; padding: 20px 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+            <p style="color: #6b7280; font-size: 12px; margin: 0;">
+              © 2025 Stocks Reserve. All rights reserved.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error('Email sending failed:', error);
+    return false;
+  }
+}
 
 // Send welcome email after registration
 export async function sendWelcomeEmail(
@@ -27,11 +98,11 @@ export async function sendWelcomeEmail(
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: to,
-      subject: 'Welcome to Stocks Reserve!',
+      subject: 'Welcome to Stocks Reserve - Account Verified!',
       html: `
         <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;">
           <div style="background: linear-gradient(135deg, #10b981 0%, #06d6a0 100%); padding: 30px; text-align: center;">
-            <h1 style="color: white; margin: 0; font-size: 28px;">🎉 Welcome!</h1>
+            <h1 style="color: white; margin: 0; font-size: 28px;">🎉 Account Verified!</h1>
             <p style="color: #d1fae5; margin: 10px 0 0 0;">You're all set to start investing</p>
           </div>
           
@@ -39,7 +110,7 @@ export async function sendWelcomeEmail(
             <h2 style="color: #1f2937; margin-bottom: 20px;">Welcome to Stocks Reserve, ${username}!</h2>
             
             <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
-              Welcome to Stocks Reserve! You now have full access to:
+              Your email has been successfully verified! You now have full access to:
             </p>
             
             <ul style="color: #4b5563; font-size: 16px; line-height: 1.8; padding-left: 20px;">
