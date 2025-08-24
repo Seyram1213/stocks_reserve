@@ -6,7 +6,7 @@ import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
-import { generateVerificationToken, sendVerificationEmail, sendWelcomeEmail } from "./emailService";
+import { sendWelcomeEmail } from "./emailService";
 import type { User } from "@shared/schema";
 
 declare global {
@@ -111,9 +111,6 @@ export function setupLocalAuth(app: Express) {
         lastName: lastName || null,
         profileImageUrl: null,
         role: "user", // Default to user role
-        isEmailVerified: false,
-        emailVerificationToken: null,
-        emailVerificationExpires: null,
       });
 
       // Create wallet for new user
@@ -123,33 +120,15 @@ export function setupLocalAuth(app: Express) {
         currency: "USD",
       });
 
-      // Generate verification token and send email
+      // Send welcome email and automatically log in the user
       if (email) {
-        const verificationToken = generateVerificationToken();
-        const tokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-        // Update user with verification token
-        await storage.updateUserVerificationToken(user.id, verificationToken, tokenExpires);
-
-        // Send verification email
-        const emailSent = await sendVerificationEmail(email, username, verificationToken);
-        if (!emailSent) {
-          console.error("Failed to send verification email to:", email);
+        const welcomeEmailSent = await sendWelcomeEmail(email, username);
+        if (!welcomeEmailSent) {
+          console.error("Failed to send welcome email to:", email);
         }
-
-        return res.status(201).json({
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          role: user.role,
-          isEmailVerified: false,
-          message: "Registration successful! Please check your email to verify your account."
-        });
       }
 
-      // If no email, just log in the user
+      // Log in the user immediately after registration
       req.login(user, (err) => {
         if (err) return next(err);
         res.status(201).json({
@@ -159,7 +138,6 @@ export function setupLocalAuth(app: Express) {
           firstName: user.firstName,
           lastName: user.lastName,
           role: user.role,
-          isEmailVerified: user.isEmailVerified,
         });
       });
     } catch (error) {
@@ -178,12 +156,6 @@ export function setupLocalAuth(app: Express) {
         return res.status(401).json({ message: info?.message || "Invalid credentials" });
       }
 
-      // Check if email is verified (only if user has an email)
-      if (user.email && !user.isEmailVerified) {
-        return res.status(401).json({ 
-          message: "Please verify your email address before logging in. Check your inbox for the verification link." 
-        });
-      }
       req.login(user, (loginErr) => {
         if (loginErr) {
           return res.status(500).json({ message: "Login failed" });

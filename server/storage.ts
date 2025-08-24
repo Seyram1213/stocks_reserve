@@ -38,11 +38,6 @@ export interface IStorage {
   getUserTransactions(userId: string, limit?: number): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
 
-  // Email verification operations
-  updateUserVerificationToken(userId: string, token: string, expires: Date): Promise<User>;
-  verifyUserEmail(token: string): Promise<User | null>;
-  resetEmailVerification(userId: string): Promise<User>;
-
   // Password reset operations
   updateUserPasswordResetToken(userId: string, token: string, expires: Date): Promise<User>;
   getUserByPasswordResetToken(token: string): Promise<User | null>;
@@ -192,63 +187,6 @@ export class DatabaseStorage implements IStorage {
     await db.delete(users).where(eq(users.id, userId));
   }
 
-  // Email verification operations
-  async updateUserVerificationToken(userId: string, token: string, expires: Date): Promise<User> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({ 
-        emailVerificationToken: token,
-        emailVerificationExpires: expires,
-        updatedAt: new Date() 
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return updatedUser;
-  }
-
-  async verifyUserEmail(token: string): Promise<User | null> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.emailVerificationToken, token));
-    
-    if (!user || !user.emailVerificationExpires) {
-      return null;
-    }
-
-    // Check if token is expired
-    if (new Date() > user.emailVerificationExpires) {
-      return null;
-    }
-
-    // Mark email as verified and clear verification token
-    const [verifiedUser] = await db
-      .update(users)
-      .set({
-        isEmailVerified: true,
-        emailVerificationToken: null,
-        emailVerificationExpires: null,
-        updatedAt: new Date()
-      })
-      .where(eq(users.id, user.id))
-      .returning();
-
-    return verifiedUser;
-  }
-
-  async resetEmailVerification(userId: string): Promise<User> {
-    const [resetUser] = await db
-      .update(users)
-      .set({
-        isEmailVerified: false,
-        emailVerificationToken: null,
-        emailVerificationExpires: null,
-        updatedAt: new Date()
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return resetUser;
-  }
 
   // Password reset operations
   async updateUserPasswordResetToken(userId: string, token: string, expires: Date): Promise<User> {
