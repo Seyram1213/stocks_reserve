@@ -13,9 +13,15 @@ import { useAuth } from "@/hooks/useAuth";
 
 function AuthUserMenu() {
   const { user, logoutMutation } = useAuth();
+  const [, navigate] = useLocation();
 
   const handleLogout = () => {
-    logoutMutation.mutate();
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        // Redirect to home page after successful logout
+        navigate('/');
+      }
+    });
   };
 
   return (
