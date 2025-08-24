@@ -135,7 +135,9 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-blue-900 mb-2">Stocks Reserve</h1>
+            <h1 className="text-3xl font-bold text-blue-900 mb-2 cursor-pointer hover:text-blue-800 transition-colors" onClick={() => setLocation("/")} data-testid="logo-stocks-reserve">
+              Stocks Reserve
+            </h1>
             <p className="text-gray-600">Your gateway to intelligent investing</p>
           </div>
 
