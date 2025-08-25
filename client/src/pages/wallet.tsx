@@ -513,8 +513,7 @@ export default function WalletPortal() {
                       </div>
                     )}
 
-                    {isAdmin ? (
-                      <Dialog open={isWithdrawModalOpen} onOpenChange={setIsWithdrawModalOpen}>
+                    <Dialog open={isWithdrawModalOpen} onOpenChange={setIsWithdrawModalOpen}>
                         <DialogTrigger asChild>
                           <Button 
                             variant="outline"
@@ -612,15 +611,6 @@ export default function WalletPortal() {
                         </form>
                       </DialogContent>
                     </Dialog>
-                    ) : (
-                      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
-                        <div className="flex flex-col items-center space-y-2">
-                          <ArrowDownCircle className="h-8 w-8 text-red-600" />
-                          <h3 className="font-medium text-red-800">Withdrawals Restricted</h3>
-                          <p className="text-sm text-red-700">Only administrators can withdraw funds from wallets.</p>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </CardContent>
               </Card>

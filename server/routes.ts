@@ -172,10 +172,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userRole = req.user.role;
       const { amount } = req.body;
       
-      // Only allow admin users to deposit/withdraw funds
-      if (userRole !== 'admin') {
+      // Only allow admin users to deposit funds, but all users can withdraw
+      const isDeposit = parseFloat(amount) > 0;
+      if (isDeposit && userRole !== 'admin') {
         return res.status(403).json({ 
-          message: "Access denied. Only administrators can deposit or withdraw funds." 
+          message: "Access denied. Only administrators can deposit funds." 
         });
       }
       
