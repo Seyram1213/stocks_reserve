@@ -33,7 +33,7 @@ export async function sendVerificationEmail(
     const verificationUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/api/verify-email?token=${verificationToken}`;
     
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: `"Stocks Reserve" <${process.env.EMAIL_USER}>`,
       to: to,
       subject: 'Verify Your Stocks Reserve Account',
       html: `
@@ -96,7 +96,7 @@ export async function sendWelcomeEmail(
     const transporter = createTransporter();
     
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: `"Stocks Reserve" <${process.env.EMAIL_USER}>`,
       to: to,
       subject: 'Welcome to Stocks Reserve - Account Verified!',
       html: `
@@ -163,7 +163,7 @@ export async function sendPasswordResetEmail(
     const resetUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/reset-password?token=${resetToken}`;
     
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: `"Stocks Reserve" <${process.env.EMAIL_USER}>`,
       to: to,
       subject: 'Reset Your Stocks Reserve Password',
       html: `
