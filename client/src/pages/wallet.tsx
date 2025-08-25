@@ -35,7 +35,10 @@ import {
   PieChart,
   RefreshCw,
   Plus,
-  Minus
+  Minus,
+  Bitcoin,
+  Copy,
+  QrCode
 } from "lucide-react";
 
 export default function WalletPortal() {
@@ -459,11 +462,53 @@ export default function WalletPortal() {
                       </DialogContent>
                     </Dialog>
                     ) : (
-                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-                        <div className="flex flex-col items-center space-y-2">
-                          <ArrowUpCircle className="h-8 w-8 text-yellow-600" />
-                          <h3 className="font-medium text-yellow-800">Deposits Restricted</h3>
-                          <p className="text-sm text-yellow-700">Only administrators can deposit funds to wallets.</p>
+                      <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
+                        <div className="flex flex-col items-center space-y-4">
+                          <Bitcoin className="h-10 w-10 text-orange-600" />
+                          <h3 className="font-semibold text-orange-800 text-lg">Bitcoin Deposit</h3>
+                          <p className="text-sm text-orange-700 text-center">Deposit Bitcoin to your account using the QR code or address below</p>
+                          
+                          {/* QR Code Section */}
+                          <div className="bg-white border border-orange-200 rounded-lg p-4 flex flex-col items-center space-y-3">
+                            <QrCode className="h-20 w-20 text-gray-400" />
+                            <p className="text-xs text-gray-500 text-center">QR Code will be displayed here<br/>when Bitcoin address is configured</p>
+                          </div>
+                          
+                          {/* Bitcoin Address Section */}
+                          <div className="w-full space-y-2">
+                            <Label className="text-sm font-medium text-orange-800">Bitcoin Address:</Label>
+                            <div className="flex items-center space-x-2 bg-white border border-orange-200 rounded-lg p-3">
+                              <Input
+                                type="text"
+                                value="Bitcoin address will be provided here"
+                                readOnly
+                                className="border-none bg-transparent text-sm font-mono text-gray-600 cursor-default"
+                                data-testid="bitcoin-address-input"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="shrink-0 border-orange-200 text-orange-600 hover:bg-orange-50"
+                                onClick={() => {
+                                  navigator.clipboard.writeText("Bitcoin address will be provided here");
+                                  toast({
+                                    title: "Address Copied",
+                                    description: "Bitcoin address copied to clipboard",
+                                  });
+                                }}
+                                data-testid="copy-bitcoin-address"
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                          
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 w-full">
+                            <p className="text-xs text-blue-700 text-center">
+                              <strong>Important:</strong> Only send Bitcoin (BTC) to this address. Sending other cryptocurrencies may result in permanent loss.
+                            </p>
+                          </div>
                         </div>
                       </div>
                     )}
