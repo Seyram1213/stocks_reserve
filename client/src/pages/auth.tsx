@@ -104,15 +104,16 @@ export default function AuthPage() {
   const onForgotPassword = async (data: ForgotPasswordData) => {
     setForgotPasswordLoading(true);
     try {
-      await apiRequest("POST", "/api/forgot-password", data);
+      const response = await apiRequest("POST", "/api/forgot-password", data);
       setForgotPasswordSent(true);
       toast({
         title: "Reset Link Sent",
         description: "If an account with that email exists, a password reset link has been sent.",
       });
     } catch (error: any) {
+      console.error("Forgot password error:", error);
       toast({
-        title: "Error",
+        title: "Password Reset Error", 
         description: error.message || "Failed to send reset email. Please try again.",
         variant: "destructive",
       });
@@ -254,7 +255,7 @@ export default function AuthPage() {
                               </Button>
                             </div>
                           ) : (
-                            <form onSubmit={forgotPasswordForm.handleSubmit(onForgotPassword)} className="space-y-4">
+                            <form onSubmit={forgotPasswordForm.handleSubmit(onForgotPassword)} className="space-y-4" onClick={(e) => e.stopPropagation()}>
                               <div className="space-y-2">
                                 <Label htmlFor="forgot-email">Email Address</Label>
                                 <Input
