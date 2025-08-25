@@ -169,7 +169,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/wallet/balance', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
+      const userRole = req.user.role;
       const { amount } = req.body;
+      
+      // Only allow admin users to deposit/withdraw funds
+      if (userRole !== 'admin') {
+        return res.status(403).json({ 
+          message: "Access denied. Only administrators can deposit or withdraw funds." 
+        });
+      }
       
       if (!amount || isNaN(parseFloat(amount))) {
         return res.status(400).json({ message: "Invalid amount" });

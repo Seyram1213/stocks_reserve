@@ -41,6 +41,9 @@ import {
 export default function WalletPortal() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
+  
+  // Check if user is admin
+  const isAdmin = user?.role === 'admin';
   const [depositAmount, setDepositAmount] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [serviceContext, setServiceContext] = useState<string | null>(null);
@@ -349,11 +352,11 @@ export default function WalletPortal() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto mobile-container py-6 sm:py-8">
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+          <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2'}`}>
             <TabsTrigger value="overview" data-testid="tab-overview" className="text-xs sm:text-sm">Overview</TabsTrigger>
             <TabsTrigger value="transactions" data-testid="tab-transactions" className="text-xs sm:text-sm">Transactions</TabsTrigger>
-            <TabsTrigger value="deposit" data-testid="tab-deposit" className="text-xs sm:text-sm">Deposit</TabsTrigger>
-            <TabsTrigger value="withdraw" data-testid="tab-withdraw" className="text-xs sm:text-sm">Withdraw</TabsTrigger>
+            {isAdmin && <TabsTrigger value="deposit" data-testid="tab-deposit" className="text-xs sm:text-sm">Deposit</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="withdraw" data-testid="tab-withdraw" className="text-xs sm:text-sm">Withdraw</TabsTrigger>}
           </TabsList>
 
           {/* Overview Tab */}
@@ -372,16 +375,17 @@ export default function WalletPortal() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 gap-4">
-                    <Dialog open={isDepositModalOpen} onOpenChange={setIsDepositModalOpen}>
-                      <DialogTrigger asChild>
-                        <Button 
-                          className="bg-green-600 hover:bg-green-700 text-white w-full touch-friendly"
-                          data-testid="button-quick-deposit"
-                        >
-                          <ArrowUpCircle className="h-4 w-4 mr-2" />
-                          Deposit Funds
-                        </Button>
-                      </DialogTrigger>
+                    {isAdmin ? (
+                      <Dialog open={isDepositModalOpen} onOpenChange={setIsDepositModalOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            className="bg-green-600 hover:bg-green-700 text-white w-full touch-friendly"
+                            data-testid="button-quick-deposit"
+                          >
+                            <ArrowUpCircle className="h-4 w-4 mr-2" />
+                            Deposit Funds
+                          </Button>
+                        </DialogTrigger>
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-2">
@@ -454,18 +458,28 @@ export default function WalletPortal() {
                         </form>
                       </DialogContent>
                     </Dialog>
+                    ) : (
+                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+                        <div className="flex flex-col items-center space-y-2">
+                          <ArrowUpCircle className="h-8 w-8 text-yellow-600" />
+                          <h3 className="font-medium text-yellow-800">Deposits Restricted</h3>
+                          <p className="text-sm text-yellow-700">Only administrators can deposit funds to wallets.</p>
+                        </div>
+                      </div>
+                    )}
 
-                    <Dialog open={isWithdrawModalOpen} onOpenChange={setIsWithdrawModalOpen}>
-                      <DialogTrigger asChild>
-                        <Button 
-                          variant="outline"
-                          className="border-red-200 text-red-600 hover:bg-red-50 w-full touch-friendly"
-                          data-testid="button-quick-withdraw"
-                        >
-                          <ArrowDownCircle className="h-4 w-4 mr-2" />
-                          Withdraw Funds
-                        </Button>
-                      </DialogTrigger>
+                    {isAdmin ? (
+                      <Dialog open={isWithdrawModalOpen} onOpenChange={setIsWithdrawModalOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="outline"
+                            className="border-red-200 text-red-600 hover:bg-red-50 w-full touch-friendly"
+                            data-testid="button-quick-withdraw"
+                          >
+                            <ArrowDownCircle className="h-4 w-4 mr-2" />
+                            Withdraw Funds
+                          </Button>
+                        </DialogTrigger>
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-2">
@@ -553,6 +567,15 @@ export default function WalletPortal() {
                         </form>
                       </DialogContent>
                     </Dialog>
+                    ) : (
+                      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+                        <div className="flex flex-col items-center space-y-2">
+                          <ArrowDownCircle className="h-8 w-8 text-red-600" />
+                          <h3 className="font-medium text-red-800">Withdrawals Restricted</h3>
+                          <p className="text-sm text-red-700">Only administrators can withdraw funds from wallets.</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -726,18 +749,19 @@ export default function WalletPortal() {
             </Card>
           </TabsContent>
 
-          {/* Deposit Tab */}
-          <TabsContent value="deposit">
-            <Card data-testid="deposit-form">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ArrowUpCircle className="h-5 w-5 text-green-600" />
-                  Deposit Funds
-                </CardTitle>
-                <CardDescription>
-                  Add money to your wallet to start investing
-                </CardDescription>
-              </CardHeader>
+          {/* Deposit Tab - Admin Only */}
+          {isAdmin && (
+            <TabsContent value="deposit">
+              <Card data-testid="deposit-form">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ArrowUpCircle className="h-5 w-5 text-green-600" />
+                    Deposit Funds
+                  </CardTitle>
+                  <CardDescription>
+                    Add money to your wallet to start investing
+                  </CardDescription>
+                </CardHeader>
               <CardContent>
                 <form onSubmit={handleDeposit} className="space-y-6">
                   <div>
@@ -801,19 +825,20 @@ export default function WalletPortal() {
               </CardContent>
             </Card>
           </TabsContent>
+          )}
 
-          {/* Withdraw Tab */}
-          <TabsContent value="withdraw">
-            <Card data-testid="withdraw-form">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ArrowDownCircle className="h-5 w-5 text-red-600" />
-                  Withdraw Funds
-                </CardTitle>
-                <CardDescription>
-                  Withdraw money from your wallet to your bank account
-                </CardDescription>
-              </CardHeader>
+          {isAdmin && (
+            <TabsContent value="withdraw">
+              <Card data-testid="withdraw-form">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ArrowDownCircle className="h-5 w-5 text-red-600" />
+                    Withdraw Funds
+                  </CardTitle>
+                  <CardDescription>
+                    Withdraw money from your wallet to your bank account
+                  </CardDescription>
+                </CardHeader>
               <CardContent>
                 <form onSubmit={handleWithdraw} className="space-y-6">
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -894,6 +919,7 @@ export default function WalletPortal() {
               </CardContent>
             </Card>
           </TabsContent>
+          )}
         </Tabs>
       </div>
 
