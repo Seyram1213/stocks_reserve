@@ -130,40 +130,41 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex">
-      {/* Left Column - Auth Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex flex-col lg:flex-row">
+      {/* Auth Form Section */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-blue-900 mb-2 cursor-pointer hover:text-blue-800 transition-colors" onClick={() => setLocation("/")} data-testid="logo-stocks-reserve">
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-2 cursor-pointer hover:text-blue-800 transition-colors" onClick={() => setLocation("/")} data-testid="logo-stocks-reserve">
               Stocks Reserve
             </h1>
-            <p className="text-gray-600">Your gateway to intelligent investing</p>
+            <p className="text-gray-600 text-sm sm:text-base">Your gateway to intelligent investing</p>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 h-12 touch-friendly">
+              <TabsTrigger value="login" className="text-sm sm:text-base">Login</TabsTrigger>
+              <TabsTrigger value="register" className="text-sm sm:text-base">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Welcome Back</CardTitle>
-                  <CardDescription>
+              <Card className="mobile-card">
+                <CardHeader className="text-center sm:text-left">
+                  <CardTitle className="text-xl sm:text-2xl">Welcome Back</CardTitle>
+                  <CardDescription className="text-sm sm:text-base">
                     Sign in to your account to continue investing
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                  <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4 sm:space-y-6">
                     <div className="space-y-2">
-                      <Label htmlFor="username">Username</Label>
+                      <Label htmlFor="username" className="text-sm sm:text-base">Username</Label>
                       <Input
                         id="username"
                         data-testid="input-username"
                         {...loginForm.register("username")}
                         placeholder="Enter your username"
+                        className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       />
                       {loginForm.formState.errors.username && (
                         <p className="text-sm text-red-600">
@@ -173,13 +174,14 @@ export default function AuthPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="password">Password</Label>
+                      <Label htmlFor="password" className="text-sm sm:text-base">Password</Label>
                       <Input
                         id="password"
                         type="password"
                         data-testid="input-password"
                         {...loginForm.register("password")}
                         placeholder="Enter your password"
+                        className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       />
                       {loginForm.formState.errors.password && (
                         <p className="text-sm text-red-600">
@@ -191,7 +193,7 @@ export default function AuthPage() {
                     
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       data-testid="button-login"
                       disabled={loginMutation.isPending}
                     >
@@ -217,7 +219,7 @@ export default function AuthPage() {
                             Forgot your password?
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="sm:max-w-md">
+                        <DialogContent className="sm:max-w-md mx-4 sm:mx-0">
                           <DialogHeader>
                             <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                               <KeyRound className="h-6 w-6 text-blue-600" />
@@ -245,7 +247,7 @@ export default function AuthPage() {
                                   setForgotPasswordSent(false);
                                   forgotPasswordForm.reset();
                                 }}
-                                className="w-full"
+                                className="w-full touch-friendly"
                                 data-testid="button-close-forgot-password"
                               >
                                 Close
@@ -269,12 +271,12 @@ export default function AuthPage() {
                                 )}
                               </div>
                               
-                              <div className="flex space-x-2">
+                              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                                 <Button
                                   type="button"
                                   variant="outline"
                                   onClick={() => setForgotPasswordOpen(false)}
-                                  className="flex-1"
+                                  className="flex-1 touch-friendly"
                                   data-testid="button-cancel-forgot-password"
                                 >
                                   Cancel
@@ -282,7 +284,7 @@ export default function AuthPage() {
                                 <Button
                                   type="submit"
                                   disabled={forgotPasswordLoading}
-                                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                  className="flex-1 bg-blue-600 hover:bg-blue-700 touch-friendly"
                                   data-testid="button-send-reset-email"
                                 >
                                   {forgotPasswordLoading ? (
@@ -303,7 +305,7 @@ export default function AuthPage() {
 
                     {/* Login Error Popup Dialog */}
                     <Dialog open={loginErrorOpen} onOpenChange={setLoginErrorOpen}>
-                      <DialogContent className="sm:max-w-md">
+                      <DialogContent className="sm:max-w-md mx-4 sm:mx-0">
                         <DialogHeader>
                           <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                             <AlertCircle className="h-6 w-6 text-red-600" />
@@ -316,7 +318,7 @@ export default function AuthPage() {
                         <div className="flex justify-center">
                           <Button 
                             onClick={() => setLoginErrorOpen(false)}
-                            className="w-full max-w-xs"
+                            className="w-full max-w-xs touch-friendly"
                             data-testid="button-close-login-error"
                           >
                             Try Again
@@ -330,43 +332,46 @@ export default function AuthPage() {
             </TabsContent>
             
             <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Create Account</CardTitle>
-                  <CardDescription>
+              <Card className="mobile-card">
+                <CardHeader className="text-center sm:text-left">
+                  <CardTitle className="text-xl sm:text-2xl">Create Account</CardTitle>
+                  <CardDescription className="text-sm sm:text-base">
                     Join thousands of smart investors on our platform
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                  <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4 sm:space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName">First Name</Label>
+                        <Label htmlFor="firstName" className="text-sm sm:text-base">First Name</Label>
                         <Input
                           id="firstName"
                           data-testid="input-firstName"
                           {...registerForm.register("firstName")}
                           placeholder="First name"
+                          className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName">Last Name</Label>
+                        <Label htmlFor="lastName" className="text-sm sm:text-base">Last Name</Label>
                         <Input
                           id="lastName"
                           data-testid="input-lastName"
                           {...registerForm.register("lastName")}
                           placeholder="Last name"
+                          className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                         />
                       </div>
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="register-username">Username</Label>
+                      <Label htmlFor="register-username" className="text-sm sm:text-base">Username</Label>
                       <Input
                         id="register-username"
                         data-testid="input-register-username"
                         {...registerForm.register("username")}
                         placeholder="Choose a username"
+                        className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       />
                       {registerForm.formState.errors.username && (
                         <p className="text-sm text-red-600">
@@ -376,13 +381,14 @@ export default function AuthPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
+                      <Label htmlFor="email" className="text-sm sm:text-base">Email</Label>
                       <Input
                         id="email"
                         type="email"
                         data-testid="input-email"
                         {...registerForm.register("email")}
                         placeholder="Enter your email"
+                        className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       />
                       {registerForm.formState.errors.email && (
                         <p className="text-sm text-red-600">
@@ -392,13 +398,14 @@ export default function AuthPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="register-password">Password</Label>
+                      <Label htmlFor="register-password" className="text-sm sm:text-base">Password</Label>
                       <Input
                         id="register-password"
                         type="password"
                         data-testid="input-register-password"
                         {...registerForm.register("password")}
                         placeholder="Create a password"
+                        className="h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       />
                       {registerForm.formState.errors.password && (
                         <p className="text-sm text-red-600">
@@ -419,7 +426,7 @@ export default function AuthPage() {
                     
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full h-12 sm:h-10 text-base sm:text-sm touch-friendly"
                       data-testid="button-register"
                       disabled={registerMutation.isPending}
                     >
@@ -440,8 +447,8 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Right Column - Hero Section */}
-      <div className="flex-1 bg-gradient-to-br from-blue-600 to-blue-800 p-8 text-white flex items-center justify-center">
+      {/* Hero Section - Hidden on mobile, visible on large screens */}
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-blue-600 to-blue-800 p-8 text-white items-center justify-center">
         <div className="max-w-lg text-center">
           <div className="mb-8">
             <TrendingUp className="h-16 w-16 mx-auto mb-4 text-blue-200" />
@@ -477,6 +484,17 @@ export default function AuthPage() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      
+      {/* Mobile Hero Section - Only visible on mobile */}
+      <div className="lg:hidden bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white text-center">
+        <div className="max-w-sm mx-auto">
+          <TrendingUp className="h-12 w-12 mx-auto mb-3 text-blue-200" />
+          <h2 className="text-xl font-bold mb-2">Smart Investing Made Simple</h2>
+          <p className="text-blue-100 text-sm">
+            Join thousands of investors on our secure platform
+          </p>
         </div>
       </div>
     </div>
