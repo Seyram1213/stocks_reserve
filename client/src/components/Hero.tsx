@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
-import analyticsImage from "@assets/generated_images/Clear_professional_analytics_dashboard_e12ecb42.png";
+import analyticsImage from "@assets/generated_images/Ultra-clear_analytics_dashboard_45d5fd50.png";
 import cryptoTradingImage from "@assets/generated_images/Clear_cryptocurrency_trading_interface_34c4e3e7.png";
 import portfolioImage from "@assets/generated_images/Clear_portfolio_management_dashboard_da39dcfd.png";
 import financialGrowthImage from "@assets/generated_images/Clear_financial_growth_charts_ffb064ec.png";
