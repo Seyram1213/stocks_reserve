@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import analyticsImage from "@assets/generated_images/Ultra-clear_analytics_dashboard_45d5fd50.png";
+import meetingImage from "@assets/generated_images/Professional_investment_meeting_scene_84a87733.png";
 
 export default function Hero() {
   const { isAuthenticated, isLoading } = useAuth();
   
   // Single hero image
   const heroImage = {
-    url: analyticsImage,
-    title: 'Professional Investment Platform',
-    description: 'Advanced trading tools, real-time analytics, and comprehensive portfolio management'
+    url: meetingImage,
+    title: 'Professional Investment Consultation',
+    description: 'Expert financial advisors and personalized investment strategies for your success'
   };
 
   return (
