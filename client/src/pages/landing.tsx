@@ -4,6 +4,8 @@ import MarketTicker from "@/components/MarketTicker";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import analysisImage from "@assets/generated_images/Clear_financial_analysis_dashboard_8a1d6ba5.png";
+import securityImage from "@assets/generated_images/Clear_digital_security_interface_e8b335e6.png";
+import supportImage from "@assets/generated_images/Clear_customer_support_center_6d453216.png";
 import { Button } from "@/components/ui/button";
 import { Check, Shield, Users, Clock } from "lucide-react";
 
@@ -98,8 +100,8 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center" data-testid="trust-security">
               <img 
-                src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
-                alt="Digital security and encryption" 
+                src={securityImage} 
+                alt="Digital security and encryption interface" 
                 className="rounded-xl shadow-lg w-full h-48 object-cover mb-6"
               />
               <div className="flex justify-center mb-4">
@@ -130,8 +132,8 @@ export default function Landing() {
 
             <div className="text-center" data-testid="trust-support">
               <img 
-                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
-                alt="Customer service and support" 
+                src={supportImage} 
+                alt="Professional customer support center" 
                 className="rounded-xl shadow-lg w-full h-48 object-cover mb-6"
               />
               <div className="flex justify-center mb-4">

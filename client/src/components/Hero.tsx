@@ -3,6 +3,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
 import analyticsImage from "@assets/generated_images/Clear_professional_analytics_dashboard_e12ecb42.png";
+import cryptoTradingImage from "@assets/generated_images/Clear_cryptocurrency_trading_interface_34c4e3e7.png";
+import portfolioImage from "@assets/generated_images/Clear_portfolio_management_dashboard_da39dcfd.png";
+import financialGrowthImage from "@assets/generated_images/Clear_financial_growth_charts_ffb064ec.png";
+import investmentSuccessImage from "@assets/generated_images/Clear_investment_success_visualization_6692558f.png";
 
 export default function Hero() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -11,17 +15,17 @@ export default function Hero() {
   // Multiple hero images showcasing different aspects
   const heroImages = [
     {
-      url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      url: cryptoTradingImage,
       title: 'Cryptocurrency Trading',
       description: 'Advanced trading tools and real-time market data'
     },
     {
-      url: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      url: portfolioImage,
       title: 'Portfolio Management',
       description: 'Track and manage your investments efficiently'
     },
     {
-      url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      url: financialGrowthImage,
       title: 'Financial Growth',
       description: 'Build wealth with our comprehensive platform'
     },
@@ -31,7 +35,7 @@ export default function Hero() {
       description: 'Data-driven insights for smarter decisions'
     },
     {
-      url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      url: investmentSuccessImage,
       title: 'Investment Success',
       description: 'Join thousands of successful investors'
     }
