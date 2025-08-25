@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupLocalAuth, requireAuth } from "./localAuth";
+import { setupAuth } from "./replitAuth";
 import { requireAdmin } from "./adminAuth";
 import { sendWelcomeEmail, sendPasswordResetEmail, sendVerificationEmail, generateVerificationToken } from "./emailService";
 import crypto from "crypto";
@@ -120,6 +121,14 @@ async function fetchCryptoData() {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup local authentication
   setupLocalAuth(app);
+  
+  // Setup Replit authentication (conditionally)
+  try {
+    await setupAuth(app);
+  } catch (error) {
+    console.error("Failed to setup Replit Auth:", error);
+    console.warn("Continuing with local auth only...");
+  }
 
   // Cryptocurrency market data
   app.get('/api/market/crypto', async (req, res) => {
