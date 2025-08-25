@@ -214,6 +214,14 @@ export function setupLocalAuth(app: Express) {
       return res.status(401).json({ message: "Not authenticated" });
     }
     const user = req.user as User;
+    
+    // Check if email is verified - required for all authenticated users
+    if (!user.isEmailVerified) {
+      return res.status(401).json({ 
+        message: "Please verify your email address before accessing your account. Check your inbox for the verification link." 
+      });
+    }
+    
     res.json({
       id: user.id,
       username: user.username,
@@ -231,5 +239,14 @@ export function requireAuth(req: any, res: any, next: any) {
   if (!req.isAuthenticated()) {
     return res.status(401).json({ message: "Authentication required" });
   }
+  
+  const user = req.user as User;
+  // Check if email is verified - required for all protected routes
+  if (!user.isEmailVerified) {
+    return res.status(401).json({ 
+      message: "Please verify your email address before accessing this feature. Check your inbox for the verification link." 
+    });
+  }
+  
   next();
 }
