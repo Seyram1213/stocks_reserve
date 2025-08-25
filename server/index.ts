@@ -42,8 +42,18 @@ app.use((req, res, next) => {
   const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
   
   if (missingVars.length > 0) {
-    console.error('Missing required environment variables:', missingVars);
-    console.error('Please set these environment variables and restart the application.');
+    console.error('❌ Missing required environment variables:', missingVars);
+    console.error('');
+    console.error('For deployment, make sure these are set in your secrets:');
+    missingVars.forEach(varName => {
+      if (varName === 'DATABASE_URL') {
+        console.error(`  ${varName}: Your PostgreSQL database connection string`);
+      } else if (varName === 'SESSION_SECRET') {
+        console.error(`  ${varName}: A secure random string for session encryption`);
+      }
+    });
+    console.error('');
+    console.error('Please configure these environment variables and redeploy.');
     process.exit(1);
   }
 
@@ -52,8 +62,15 @@ app.use((req, res, next) => {
   const missingOptional = optionalVars.filter(varName => !process.env[varName]);
   
   if (missingOptional.length > 0) {
-    console.warn('Optional environment variables not set:', missingOptional);
-    console.warn('Replit Auth will be disabled. For deployment, these should be configured in secrets.');
+    console.warn('⚠️  Optional environment variables not set:', missingOptional);
+    console.warn('   Replit Auth will be disabled. The app will use local authentication only.');
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('   For full authentication features in production, configure:');
+      console.warn('   - REPLIT_DOMAINS: Your deployment domain(s)');
+      console.warn('   - REPL_ID: Your Replit project ID');
+    }
+  } else {
+    console.log('✅ All environment variables configured');
   }
 
   try {
@@ -89,8 +106,14 @@ app.use((req, res, next) => {
       log(`serving on port ${port}`);
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
-    console.error('This may be due to database connection issues or missing environment variables.');
+    console.error('❌ Failed to start server:', error);
+    console.error('');
+    console.error('Common deployment issues:');
+    console.error('  1. Database connection failed - check DATABASE_URL is correct');
+    console.error('  2. Missing environment variables - ensure all secrets are configured');
+    console.error('  3. Database tables not created - run database migration first');
+    console.error('');
+    console.error('For deployment help, check your environment configuration.');
     process.exit(1);
   }
 })();

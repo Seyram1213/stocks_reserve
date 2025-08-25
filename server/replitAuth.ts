@@ -10,36 +10,55 @@ import { storage } from "./storage";
 
 // Environment variable validation will be done conditionally in setupAuth function
 
-const getOidcConfig = memoize(
-  async () => {
-    return await client.discovery(
-      new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
-      process.env.REPL_ID!
-    );
-  },
-  { maxAge: 3600 * 1000 }
-);
+let getOidcConfig: any = null;
+
+function createOidcConfig() {
+  if (!process.env.REPL_ID) {
+    throw new Error("REPL_ID environment variable is required for OIDC configuration");
+  }
+  
+  return memoize(
+    async () => {
+      return await client.discovery(
+        new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
+        process.env.REPL_ID!
+      );
+    },
+    { maxAge: 3600 * 1000 }
+  );
+}
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
-  return session({
-    secret: process.env.SESSION_SECRET!,
-    store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: true,
-      maxAge: sessionTtl,
-    },
-  });
+  
+  if (!process.env.DATABASE_URL || !process.env.SESSION_SECRET) {
+    throw new Error("DATABASE_URL and SESSION_SECRET environment variables are required for session configuration");
+  }
+  
+  try {
+    const pgStore = connectPg(session);
+    const sessionStore = new pgStore({
+      conString: process.env.DATABASE_URL,
+      createTableIfMissing: false,
+      ttl: sessionTtl,
+      tableName: "sessions",
+    });
+    
+    return session({
+      secret: process.env.SESSION_SECRET!,
+      store: sessionStore,
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge: sessionTtl,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to setup session store:", error);
+    throw new Error("Database connection failed. Please check your DATABASE_URL configuration.");
+  }
 }
 
 function updateUserSession(
@@ -78,6 +97,9 @@ export async function setupAuth(app: Express) {
   }
 
   try {
+    // Create OIDC config only when environment variables are available
+    getOidcConfig = createOidcConfig();
+    
     app.set("trust proxy", 1);
     app.use(getSession());
     app.use(passport.initialize());
@@ -184,6 +206,11 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   }
 
   try {
+    if (!getOidcConfig) {
+      res.status(401).json({ message: "Unauthorized - Auth not configured" });
+      return;
+    }
+    
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
