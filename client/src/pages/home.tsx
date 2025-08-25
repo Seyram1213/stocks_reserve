@@ -164,52 +164,52 @@ export default function Home() {
       <MarketTicker />
       
       {/* Dashboard Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto mobile-container py-6 sm:py-8">
         {/* Welcome Section */}
-        <div className="mb-8" data-testid="welcome-section">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <div className="mb-6 sm:mb-8" data-testid="welcome-section">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
             Welcome back, {user?.firstName || "Investor"}!
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 text-sm sm:text-base">
             Manage your portfolio and explore new investment opportunities.
           </p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card data-testid="wallet-card">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <Card data-testid="wallet-card" className="mobile-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Wallet Balance</CardTitle>
+              <CardTitle className="text-xs sm:text-sm font-medium">Wallet Balance</CardTitle>
               <WalletIcon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" data-testid="wallet-balance">
+              <div className="text-xl sm:text-2xl font-bold" data-testid="wallet-balance">
                 {walletLoading ? "Loading..." : `$${parseFloat(wallet?.balance || "0").toLocaleString()}`}
               </div>
               <p className="text-xs text-muted-foreground">Available for investment</p>
             </CardContent>
           </Card>
 
-          <Card data-testid="investments-card">
+          <Card data-testid="investments-card" className="mobile-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Investments</CardTitle>
+              <CardTitle className="text-xs sm:text-sm font-medium">Active Investments</CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" data-testid="investments-count">
+              <div className="text-xl sm:text-2xl font-bold" data-testid="investments-count">
                 {investmentsLoading ? "Loading..." : investments?.length || 0}
               </div>
               <p className="text-xs text-muted-foreground">Portfolio positions</p>
             </CardContent>
           </Card>
 
-          <Card data-testid="portfolio-value-card">
+          <Card data-testid="portfolio-value-card" className="mobile-card sm:col-span-2 lg:col-span-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Portfolio Value</CardTitle>
+              <CardTitle className="text-xs sm:text-sm font-medium">Portfolio Value</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" data-testid="portfolio-value">
+              <div className="text-xl sm:text-2xl font-bold" data-testid="portfolio-value">
                 {investmentsLoading ? "Loading..." : 
                   `$${investments?.reduce((sum, inv) => 
                     sum + parseFloat(inv.totalValue || "0"), 0).toLocaleString() || "0"}`
@@ -220,27 +220,27 @@ export default function Home() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Investment Form */}
-          <Card data-testid="investment-form">
+          <Card data-testid="investment-form" className="mobile-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
                 <PlusCircle className="h-5 w-5" />
                 Make New Investment
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-sm sm:text-base">
                 Invest in cryptocurrencies and grow your portfolio
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleInvestment} className="space-y-4">
                 <div>
-                  <Label htmlFor="crypto-select">Select Cryptocurrency</Label>
+                  <Label htmlFor="crypto-select" className="text-sm sm:text-base">Select Cryptocurrency</Label>
                   <select
                     id="crypto-select"
                     value={selectedCrypto}
                     onChange={(e) => setSelectedCrypto(e.target.value)}
-                    className="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                    className="w-full mt-1 p-3 sm:p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-blue touch-friendly"
                     data-testid="input-crypto-select"
                   >
                     <option value="bitcoin">Bitcoin (BTC)</option>
@@ -250,7 +250,7 @@ export default function Home() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="investment-amount">Investment Amount ($)</Label>
+                  <Label htmlFor="investment-amount" className="text-sm sm:text-base">Investment Amount ($)</Label>
                   <Input
                     id="investment-amount"
                     type="number"
@@ -259,13 +259,14 @@ export default function Home() {
                     onChange={(e) => setInvestmentAmount(e.target.value)}
                     min="1"
                     step="0.01"
+                    className="touch-friendly"
                     data-testid="input-investment-amount"
                   />
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full bg-brand-blue hover:bg-blue-700"
+                  className="w-full bg-brand-blue hover:bg-blue-700 touch-friendly"
                   disabled={createInvestmentMutation.isPending}
                   data-testid="button-create-investment"
                 >
@@ -276,10 +277,10 @@ export default function Home() {
           </Card>
 
           {/* Recent Transactions */}
-          <Card data-testid="transactions-list">
+          <Card data-testid="transactions-list" className="mobile-card">
             <CardHeader>
-              <CardTitle>Recent Transactions</CardTitle>
-              <CardDescription>Your latest investment activities</CardDescription>
+              <CardTitle className="text-lg sm:text-xl">Recent Transactions</CardTitle>
+              <CardDescription className="text-sm sm:text-base">Your latest investment activities</CardDescription>
             </CardHeader>
             <CardContent>
               {transactionsLoading ? (
@@ -287,13 +288,13 @@ export default function Home() {
               ) : transactions && transactions.length > 0 ? (
                 <div className="space-y-3">
                   {transactions.slice(0, 5).map((transaction, index) => (
-                    <div key={transaction.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg" data-testid={`transaction-${index}`}>
-                      <div>
-                        <p className="font-medium capitalize">{transaction.type}</p>
-                        <p className="text-sm text-gray-600">{transaction.description}</p>
+                    <div key={transaction.id} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 rounded-lg gap-2 sm:gap-0" data-testid={`transaction-${index}`}>
+                      <div className="flex-1">
+                        <p className="font-medium capitalize text-sm sm:text-base">{transaction.type}</p>
+                        <p className="text-xs sm:text-sm text-gray-600 truncate">{transaction.description}</p>
                       </div>
-                      <div className="text-right">
-                        <p className={`font-medium ${
+                      <div className="text-left sm:text-right">
+                        <p className={`font-medium text-sm sm:text-base ${
                           transaction.type === 'buy' || transaction.type === 'deposit' 
                             ? 'text-profit-green' 
                             : 'text-loss-red'
@@ -310,8 +311,8 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <p>No transactions yet</p>
-                  <p className="text-sm">Start investing to see your transaction history</p>
+                  <p className="text-sm sm:text-base">No transactions yet</p>
+                  <p className="text-xs sm:text-sm">Start investing to see your transaction history</p>
                 </div>
               )}
             </CardContent>

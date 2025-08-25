@@ -13,8 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { Shield, Users, Wallet, TrendingUp, Receipt, Trash2, Edit, Save, X } from "lucide-react";
+import { Shield, Users, Wallet, TrendingUp, Receipt, Trash2, Edit, Save, X, Menu } from "lucide-react";
 import type { User, Wallet as WalletType, Investment, Transaction } from "@shared/schema";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export default function AdminPage() {
   const [, setLocation] = useLocation();
@@ -239,18 +241,19 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
+      <Header />
+      {/* Admin Header */}
       <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto mobile-container py-4 sm:py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0">
             <div className="flex items-center space-x-3">
-              <Shield className="h-8 w-8 text-blue-600" />
+              <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-                <p className="text-gray-600">Manage users and database records</p>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+                <p className="text-gray-600 text-sm sm:text-base">Manage users and database records</p>
               </div>
             </div>
-            <Button onClick={() => setLocation("/")} variant="outline">
+            <Button onClick={() => setLocation("/")} variant="outline" className="touch-friendly text-sm sm:text-base">
               Back to App
             </Button>
           </div>

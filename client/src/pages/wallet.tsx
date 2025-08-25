@@ -300,46 +300,46 @@ export default function WalletPortal() {
       <MarketTicker />
       
       {/* Wallet Header */}
-      <div className="bg-gradient-to-r from-brand-navy to-brand-blue py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-gradient-to-r from-brand-navy to-brand-blue py-8 sm:py-12">
+        <div className="max-w-7xl mx-auto mobile-container">
           <div className="text-center text-white">
-            <h1 className="text-4xl font-bold mb-4" data-testid="wallet-title">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4" data-testid="wallet-title">
               Wallet Portal
             </h1>
-            <p className="text-xl text-blue-100 mb-8" data-testid="wallet-description">
+            <p className="text-base sm:text-lg lg:text-xl text-blue-100 mb-6 sm:mb-8" data-testid="wallet-description">
               Manage your funds, track investments, and view transaction history
             </p>
             
             {/* Key Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-              <div className="bg-white bg-opacity-10 rounded-lg p-6" data-testid="total-balance-card">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
+              <div className="bg-white bg-opacity-10 rounded-lg p-4 sm:p-6" data-testid="total-balance-card">
                 <div className="flex items-center justify-center mb-2">
-                  <WalletIcon className="h-8 w-8 text-blue-200" />
+                  <WalletIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-200" />
                 </div>
-                <div className="text-3xl font-bold mb-1">
+                <div className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1">
                   ${totalBalance.toLocaleString()}
                 </div>
-                <div className="text-blue-200">Total Balance</div>
+                <div className="text-blue-200 text-sm sm:text-base">Total Balance</div>
               </div>
               
-              <div className="bg-white bg-opacity-10 rounded-lg p-6" data-testid="available-funds-card">
+              <div className="bg-white bg-opacity-10 rounded-lg p-4 sm:p-6" data-testid="available-funds-card">
                 <div className="flex items-center justify-center mb-2">
-                  <DollarSign className="h-8 w-8 text-green-200" />
+                  <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-green-200" />
                 </div>
-                <div className="text-3xl font-bold mb-1">
+                <div className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1">
                   {walletLoading ? "Loading..." : `$${parseFloat(wallet?.balance || "0").toLocaleString()}`}
                 </div>
-                <div className="text-blue-200">Available Funds</div>
+                <div className="text-blue-200 text-sm sm:text-base">Available Funds</div>
               </div>
               
-              <div className="bg-white bg-opacity-10 rounded-lg p-6" data-testid="invested-amount-card">
+              <div className="bg-white bg-opacity-10 rounded-lg p-4 sm:p-6 sm:col-span-2 lg:col-span-1" data-testid="invested-amount-card">
                 <div className="flex items-center justify-center mb-2">
-                  <PieChart className="h-8 w-8 text-yellow-200" />
+                  <PieChart className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-200" />
                 </div>
-                <div className="text-3xl font-bold mb-1">
+                <div className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1">
                   ${portfolioValue.toLocaleString()}
                 </div>
-                <div className="text-blue-200">Invested Amount</div>
+                <div className="text-blue-200 text-sm sm:text-base">Invested Amount</div>
               </div>
             </div>
           </div>
@@ -347,35 +347,35 @@ export default function WalletPortal() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto mobile-container py-6 sm:py-8">
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
-            <TabsTrigger value="transactions" data-testid="tab-transactions">Transactions</TabsTrigger>
-            <TabsTrigger value="deposit" data-testid="tab-deposit">Deposit</TabsTrigger>
-            <TabsTrigger value="withdraw" data-testid="tab-withdraw">Withdraw</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+            <TabsTrigger value="overview" data-testid="tab-overview" className="text-xs sm:text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="transactions" data-testid="tab-transactions" className="text-xs sm:text-sm">Transactions</TabsTrigger>
+            <TabsTrigger value="deposit" data-testid="tab-deposit" className="text-xs sm:text-sm">Deposit</TabsTrigger>
+            <TabsTrigger value="withdraw" data-testid="tab-withdraw" className="text-xs sm:text-sm">Withdraw</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               {/* Quick Actions */}
-              <Card data-testid="quick-actions">
+              <Card data-testid="quick-actions" className="mobile-card">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
                     <RefreshCw className="h-5 w-5" />
                     Quick Actions
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-sm sm:text-base">
                     Manage your wallet with quick deposit and withdrawal options
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4">
                     <Dialog open={isDepositModalOpen} onOpenChange={setIsDepositModalOpen}>
                       <DialogTrigger asChild>
                         <Button 
-                          className="bg-green-600 hover:bg-green-700 text-white"
+                          className="bg-green-600 hover:bg-green-700 text-white w-full touch-friendly"
                           data-testid="button-quick-deposit"
                         >
                           <ArrowUpCircle className="h-4 w-4 mr-2" />
@@ -459,7 +459,7 @@ export default function WalletPortal() {
                       <DialogTrigger asChild>
                         <Button 
                           variant="outline"
-                          className="border-red-200 text-red-600 hover:bg-red-50"
+                          className="border-red-200 text-red-600 hover:bg-red-50 w-full touch-friendly"
                           data-testid="button-quick-withdraw"
                         >
                           <ArrowDownCircle className="h-4 w-4 mr-2" />

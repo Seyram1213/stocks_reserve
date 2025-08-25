@@ -141,4 +141,47 @@
   .bg-loss-red {
     background-color: var(--loss-red);
   }
+  
+  /* Mobile responsiveness utilities */
+  .touch-friendly {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .mobile-padding {
+    @apply px-4 py-2;
+  }
+  
+  .mobile-text {
+    @apply text-base leading-relaxed;
+  }
+  
+  .mobile-scroll {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+  }
+  
+  /* Better table responsive handling */
+  .responsive-table {
+    @apply overflow-x-auto;
+  }
+  
+  .responsive-table table {
+    min-width: 600px;
+  }
+  
+  /* Mobile-first container */
+  .mobile-container {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  
+  /* Mobile card improvements */
+  .mobile-card {
+    @apply rounded-lg shadow-sm border border-gray-200 bg-white;
+  }
+  
+  /* Touch targets */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+  }
 }

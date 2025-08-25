@@ -75,17 +75,17 @@ export default function Header() {
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50" data-testid="header-main">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+      <div className="max-w-7xl mx-auto mobile-container">
+        <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo Section */}
-          <Link href="/" className="flex items-center">
-            <div className="flex items-center space-x-3" data-testid="logo-brand">
-              <div className="w-10 h-10 bg-gradient-to-br from-brand-blue to-brand-light-blue rounded-lg flex items-center justify-center">
-                <TrendingUp className="text-white text-lg" />
+          <Link href="/" className="flex items-center touch-target">
+            <div className="flex items-center space-x-2 sm:space-x-3" data-testid="logo-brand">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-brand-blue to-brand-light-blue rounded-lg flex items-center justify-center">
+                <TrendingUp className="text-white h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-brand-navy">Stocks Reserve</h1>
-                <p className="text-xs text-gray-500">Investment Platform</p>
+              <div className="hidden xs:block sm:block">
+                <h1 className="text-lg sm:text-xl font-bold text-brand-navy">Stocks Reserve</h1>
+                <p className="text-xs text-gray-500 hidden sm:block">Investment Platform</p>
               </div>
             </div>
           </Link>
@@ -185,9 +185,9 @@ export default function Header() {
           </nav>
 
           {/* CTA Button and Controls */}
-          <div className="flex items-center space-x-4" data-testid="header-actions">
-            {/* Language Selector */}
-            <select className="bg-white border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue" data-testid="select-language">
+          <div className="flex items-center space-x-2 sm:space-x-4" data-testid="header-actions">
+            {/* Language Selector - Hidden on mobile */}
+            <select className="hidden sm:block bg-white border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue touch-friendly" data-testid="select-language">
               <option>EN</option>
               <option>ES</option>
               <option>FR</option>
@@ -197,10 +197,11 @@ export default function Header() {
             {!isLoading && !isAuthenticated ? (
               <Link href="/auth">
                 <Button 
-                  className="bg-brand-blue hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                  className="bg-brand-blue hover:bg-blue-700 text-white px-3 py-2 sm:px-6 sm:py-2 rounded-lg font-medium transition-colors text-sm sm:text-base touch-friendly"
                   data-testid="button-get-started"
                 >
-                  Get Started
+                  <span className="hidden sm:inline">Get Started</span>
+                  <span className="sm:hidden">Join</span>
                 </Button>
               </Link>
             ) : !isLoading ? (
@@ -209,14 +210,14 @@ export default function Header() {
 
             {/* Mobile Menu Button */}
             <button 
-              className="md:hidden"
+              className="md:hidden touch-target p-2 rounded-lg hover:bg-gray-100 transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-testid="button-mobile-menu"
             >
               {mobileMenuOpen ? (
-                <X className="text-gray-700" />
+                <X className="text-gray-700 h-5 w-5" />
               ) : (
-                <Menu className="text-gray-700" />
+                <Menu className="text-gray-700 h-5 w-5" />
               )}
             </button>
           </div>
@@ -224,29 +225,65 @@ export default function Header() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4" data-testid="nav-mobile">
-            <nav className="flex flex-col space-y-4">
-              <Link href="/" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-home">
+          <div className="md:hidden border-t border-gray-200 py-4 bg-white" data-testid="nav-mobile">
+            <nav className="flex flex-col space-y-3">
+              <Link 
+                href="/" 
+                className="text-gray-700 hover:text-brand-blue font-medium py-3 px-2 rounded-lg hover:bg-gray-50 transition-colors touch-friendly" 
+                data-testid="mobile-link-home"
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 Home
               </Link>
               
               {/* Mobile Wallet Link - Only for authenticated users */}
               {!isLoading && isAuthenticated && (
-                <Link href="/wallet" className="text-gray-700 hover:text-brand-blue font-medium flex items-center gap-2" data-testid="mobile-link-wallet">
+                <Link 
+                  href="/wallet" 
+                  className="text-gray-700 hover:text-brand-blue font-medium flex items-center gap-2 py-3 px-2 rounded-lg hover:bg-gray-50 transition-colors touch-friendly" 
+                  data-testid="mobile-link-wallet"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
                   <Wallet className="h-4 w-4" />
                   My Wallet
                 </Link>
               )}
               
-              <Link href="/about" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-about">
+              <Link 
+                href="/about" 
+                className="text-gray-700 hover:text-brand-blue font-medium py-3 px-2 rounded-lg hover:bg-gray-50 transition-colors touch-friendly" 
+                data-testid="mobile-link-about"
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 About Us
               </Link>
-              <Link href="/services" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-services">
+              <Link 
+                href="/services" 
+                className="text-gray-700 hover:text-brand-blue font-medium py-3 px-2 rounded-lg hover:bg-gray-50 transition-colors touch-friendly" 
+                data-testid="mobile-link-services"
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 Services
               </Link>
-              <Link href="/contact" className="text-gray-700 hover:text-brand-blue font-medium" data-testid="mobile-link-contact">
+              <Link 
+                href="/contact" 
+                className="text-gray-700 hover:text-brand-blue font-medium py-3 px-2 rounded-lg hover:bg-gray-50 transition-colors touch-friendly" 
+                data-testid="mobile-link-contact"
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 Contact Us
               </Link>
+              
+              {/* Mobile Language Selector */}
+              <div className="py-3 px-2">
+                <label className="text-sm font-medium text-gray-700 block mb-2">Language</label>
+                <select className="w-full bg-white border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue touch-friendly" data-testid="select-language-mobile">
+                  <option>English</option>
+                  <option>Español</option>
+                  <option>Français</option>
+                  <option>Deutsch</option>
+                </select>
+              </div>
             </nav>
           </div>
         )}
