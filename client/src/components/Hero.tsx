@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
+import analyticsImage from "@assets/generated_images/Clear_professional_analytics_dashboard_e12ecb42.png";
 
 export default function Hero() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -25,7 +26,7 @@ export default function Hero() {
       description: 'Build wealth with our comprehensive platform'
     },
     {
-      url: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
+      url: analyticsImage,
       title: 'Market Analytics',
       description: 'Data-driven insights for smarter decisions'
     },
