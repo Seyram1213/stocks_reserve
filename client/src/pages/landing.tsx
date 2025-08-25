@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import MarketTicker from "@/components/MarketTicker";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
+import analysisImage from "@assets/generated_images/Clear_financial_analysis_dashboard_8a1d6ba5.png";
 import { Button } from "@/components/ui/button";
 import { Check, Shield, Users, Clock } from "lucide-react";
 
@@ -113,8 +114,8 @@ export default function Landing() {
 
             <div className="text-center" data-testid="trust-analysis">
               <img 
-                src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
-                alt="Financial analysts and data analysis" 
+                src={analysisImage} 
+                alt="Financial analysts and data analysis dashboard" 
                 className="rounded-xl shadow-lg w-full h-48 object-cover mb-6"
               />
               <div className="flex justify-center mb-4">
