@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import MarketTicker from "@/components/MarketTicker";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
-import analysisImage from "@assets/generated_images/Clear_financial_analysis_dashboard_8a1d6ba5.png";
+import analysisImage from "@assets/generated_images/Ultra-clear_homepage_analytics_dashboard_fba34da0.png";
 import securityImage from "@assets/generated_images/Clear_digital_security_interface_e8b335e6.png";
 import supportImage from "@assets/generated_images/Clear_customer_support_center_6d453216.png";
 import { Button } from "@/components/ui/button";
