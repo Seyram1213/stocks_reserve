@@ -33,6 +33,7 @@ export default function AuthPage() {
   const [forgotPasswordSent, setForgotPasswordSent] = useState(false);
   const [loginErrorOpen, setLoginErrorOpen] = useState(false);
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
+  const [suppressLoginErrors, setSuppressLoginErrors] = useState(false);
   
   // Check if user is coming from email verification to suppress login errors
   const isFromEmailVerification = window.location.search.includes('verified') || 
@@ -75,11 +76,12 @@ export default function AuthPage() {
   const onLogin = (data: LoginData) => {
     loginMutation.mutate(data, {
       onError: (error: any) => {
-        // Don't show login error popup if user just verified their email
-        if (isFromEmailVerification) {
-          console.log('Suppressing login error popup after email verification');
-          // Clear the email verification flag
+        // Don't show login error popup if errors are being suppressed
+        if (isFromEmailVerification || suppressLoginErrors) {
+          console.log('Suppressing login error popup');
+          // Clear the flags
           sessionStorage.removeItem('emailVerified');
+          setSuppressLoginErrors(false);
           return;
         }
         
@@ -119,6 +121,10 @@ export default function AuthPage() {
     try {
       const response = await apiRequest("POST", "/api/forgot-password", data);
       setForgotPasswordSent(true);
+      // Suppress login errors for a short time after requesting password reset
+      setSuppressLoginErrors(true);
+      setTimeout(() => setSuppressLoginErrors(false), 5000); // Reset after 5 seconds
+      
       toast({
         title: "Reset Link Sent",
         description: "If an account with that email exists, a password reset link has been sent.",
