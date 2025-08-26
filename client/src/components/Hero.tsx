@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import darkMeetingImage from "@assets/generated_images/Dark_investment_meeting_scene_1a63243a.png";
+import naturalMeetingImage from "@assets/generated_images/Natural_realistic_investment_meeting_e5865a7b.png";
 
 export default function Hero() {
   const { isAuthenticated, isLoading } = useAuth();
   
   // Single hero image
   const heroImage = {
-    url: darkMeetingImage,
+    url: naturalMeetingImage,
     title: 'Professional Investment Consultation',
     description: 'Expert financial advisors and personalized investment strategies for your success'
   };
