@@ -470,18 +470,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await sendWelcomeEmail(user.email, user.username);
       }
 
-      res.send(`
-        <html>
-          <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
-            <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
-            <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
-            <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" 
-               style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px;">
-              Login to Your Account
-            </a>
-          </body>
-        </html>
-      `);
+      // Auto-login the user after successful verification
+      req.login(user, (loginErr) => {
+        if (loginErr) {
+          console.error('Auto-login after verification failed:', loginErr);
+          // Fallback to manual login page
+          return res.send(`
+            <html>
+              <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+                <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
+                <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
+                <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" 
+                   style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px;">
+                  Login to Your Account
+                </a>
+              </body>
+            </html>
+          `);
+        }
+
+        // Successful auto-login - redirect to dashboard
+        res.send(`
+          <html>
+            <head>
+              <meta http-equiv="refresh" content="3;url=${process.env.BASE_URL || 'http://localhost:5000'}/dashboard">
+            </head>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+              <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
+              <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated and you are logged in.</p>
+              <div style="margin: 30px 0;">
+                <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #1e40af; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                <p style="margin-top: 15px; color: #6b7280;">Redirecting you to your dashboard...</p>
+              </div>
+              <a href="${process.env.BASE_URL || 'http://localhost:5000'}/dashboard" 
+                 style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block;">
+                Continue to Dashboard
+              </a>
+              <style>
+                @keyframes spin {
+                  0% { transform: rotate(0deg); }
+                  100% { transform: rotate(360deg); }
+                }
+              </style>
+            </body>
+          </html>
+        `);
+      });
     } catch (error) {
       console.error("Email verification error:", error);
       res.status(500).send(`
