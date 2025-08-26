@@ -33,6 +33,11 @@ export default function AuthPage() {
   const [forgotPasswordSent, setForgotPasswordSent] = useState(false);
   const [loginErrorOpen, setLoginErrorOpen] = useState(false);
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
+  
+  // Check if user is coming from email verification to suppress login errors
+  const isFromEmailVerification = window.location.search.includes('verified') || 
+    window.location.hash.includes('verified') || 
+    sessionStorage.getItem('emailVerified') === 'true';
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -70,6 +75,14 @@ export default function AuthPage() {
   const onLogin = (data: LoginData) => {
     loginMutation.mutate(data, {
       onError: (error: any) => {
+        // Don't show login error popup if user just verified their email
+        if (isFromEmailVerification) {
+          console.log('Suppressing login error popup after email verification');
+          // Clear the email verification flag
+          sessionStorage.removeItem('emailVerified');
+          return;
+        }
+        
         // Clean up error message - remove HTTP status codes and JSON formatting
         let cleanMessage = "Invalid username or password. Please check your credentials and try again.";
         

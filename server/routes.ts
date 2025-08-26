@@ -477,6 +477,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Fallback to manual login page
           return res.send(`
             <html>
+              <head>
+                <script>
+                  // Set flag to prevent login error popup
+                  sessionStorage.setItem('emailVerified', 'true');
+                </script>
+              </head>
               <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
                 <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
                 <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
@@ -494,6 +500,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           <html>
             <head>
               <meta http-equiv="refresh" content="3;url=${process.env.BASE_URL || 'http://localhost:5000'}/dashboard">
+              <script>
+                // Set flag to prevent login error popup
+                sessionStorage.setItem('emailVerified', 'true');
+              </script>
             </head>
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
