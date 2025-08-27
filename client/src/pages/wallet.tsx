@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -54,6 +55,31 @@ export default function WalletPortal() {
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
   const [quickDepositAmount, setQuickDepositAmount] = useState("");
   const [quickWithdrawAmount, setQuickWithdrawAmount] = useState("");
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
+  
+  // Bitcoin deposit address
+  const BITCOIN_ADDRESS = "bc1q0ekhzaw72c5ngfs8wp7xu835hsmuuft548a5f6";
+
+  // Generate QR code for Bitcoin address
+  useEffect(() => {
+    const generateQRCode = async () => {
+      try {
+        const qrCodeDataUrl = await QRCode.toDataURL(BITCOIN_ADDRESS, {
+          width: 200,
+          margin: 2,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        });
+        setQrCodeUrl(qrCodeDataUrl);
+      } catch (error) {
+        console.error('Error generating QR code:', error);
+      }
+    };
+
+    generateQRCode();
+  }, []);
 
   // Check for service context and redirect to login if not authenticated
   useEffect(() => {
@@ -470,8 +496,19 @@ export default function WalletPortal() {
                           
                           {/* QR Code Section */}
                           <div className="bg-white border border-orange-200 rounded-lg p-4 flex flex-col items-center space-y-3">
-                            <QrCode className="h-20 w-20 text-gray-400" />
-                            <p className="text-xs text-gray-500 text-center">QR Code will be displayed here<br/>when Bitcoin address is configured</p>
+                            {qrCodeUrl ? (
+                              <img 
+                                src={qrCodeUrl} 
+                                alt="Bitcoin Address QR Code" 
+                                className="w-32 h-32 border border-gray-200 rounded"
+                                data-testid="bitcoin-qr-code"
+                              />
+                            ) : (
+                              <QrCode className="h-20 w-20 text-gray-400 animate-pulse" />
+                            )}
+                            <p className="text-xs text-gray-600 text-center font-medium">
+                              Scan QR code to send Bitcoin
+                            </p>
                           </div>
                           
                           {/* Bitcoin Address Section */}
@@ -480,9 +517,9 @@ export default function WalletPortal() {
                             <div className="flex items-center space-x-2 bg-white border border-orange-200 rounded-lg p-3">
                               <Input
                                 type="text"
-                                value="Bitcoin address will be provided here"
+                                value={BITCOIN_ADDRESS}
                                 readOnly
-                                className="border-none bg-transparent text-sm font-mono text-gray-600 cursor-default"
+                                className="border-none bg-transparent text-sm font-mono text-gray-800 cursor-default font-semibold"
                                 data-testid="bitcoin-address-input"
                               />
                               <Button
@@ -491,10 +528,10 @@ export default function WalletPortal() {
                                 size="sm"
                                 className="shrink-0 border-orange-200 text-orange-600 hover:bg-orange-50"
                                 onClick={() => {
-                                  navigator.clipboard.writeText("Bitcoin address will be provided here");
+                                  navigator.clipboard.writeText(BITCOIN_ADDRESS);
                                   toast({
                                     title: "Address Copied",
-                                    description: "Bitcoin address copied to clipboard",
+                                    description: "Bitcoin address copied to clipboard successfully",
                                   });
                                 }}
                                 data-testid="copy-bitcoin-address"
