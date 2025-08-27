@@ -588,7 +588,7 @@ export default function WalletPortal() {
                           
                           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 w-full">
                             <p className="text-xs text-yellow-800 text-center">
-                              <strong>Investment Policy:</strong> Minimum investment amount is $1,000. You can only withdraw profits from your investments, not the initial invested amount.
+                              <strong>Investment Policy:</strong> Minimum investment amount is $1,000. You can only withdraw profits from your investments, not the initial invested amount after three months.
                             </p>
                           </div>
                         </div>
@@ -629,7 +629,7 @@ export default function WalletPortal() {
                                 <div>Initial Investment: ${profitInfo.totalInvestmentCost.toFixed(2)}</div>
                                 <div>Current Portfolio Value: ${profitInfo.totalCurrentValue.toFixed(2)}</div>
                                 <div className="pt-1 border-t border-orange-200 mt-1">
-                                  <strong>Note:</strong> You can only withdraw profits, not your initial investment amount.
+                                  <strong>Note:</strong> You can only withdraw profits, not your initial investment amount after three months.
                                 </div>
                               </div>
                             </div>
