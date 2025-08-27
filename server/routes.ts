@@ -189,6 +189,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Wallet not found" });
       }
       
+      // For withdrawals, only allow profit withdrawals (not initial investment)
+      if (!isDeposit && userRole !== 'admin') {
+        const withdrawalAmount = Math.abs(parseFloat(amount));
+        
+        // Calculate total profits available for withdrawal
+        const investments = await storage.getUserInvestments(userId);
+        const totalInvestmentCost = investments.reduce((sum, inv) => {
+          return sum + (parseFloat(inv.quantity) * parseFloat(inv.purchasePrice));
+        }, 0);
+        
+        const totalCurrentValue = investments.reduce((sum, inv) => {
+          return sum + parseFloat(inv.totalValue || '0');
+        }, 0);
+        
+        const totalProfit = Math.max(0, totalCurrentValue - totalInvestmentCost);
+        
+        if (withdrawalAmount > totalProfit) {
+          return res.status(400).json({ 
+            message: `You can only withdraw profits ($${totalProfit.toFixed(2)} available). Initial investments cannot be withdrawn.` 
+          });
+        }
+      }
+      
       const newBalance = (parseFloat(wallet.balance) + parseFloat(amount)).toString();
       const updatedWallet = await storage.updateWalletBalance(wallet.id, newBalance);
       
@@ -234,6 +257,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const totalCost = parseFloat(investmentData.quantity) * parseFloat(investmentData.purchasePrice);
       
+      // Enforce minimum investment of $1000
+      if (totalCost < 1000) {
+        return res.status(400).json({ message: "Minimum investment amount is $1,000" });
+      }
+      
       if (parseFloat(wallet.balance) < totalCost) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
@@ -277,6 +305,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating investment:", error);
       res.status(500).json({ message: "Failed to create investment" });
+    }
+  });
+
+  // Get available profits for withdrawal
+  app.get('/api/wallet/profits', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      // Get user investments
+      const investments = await storage.getUserInvestments(userId);
+      
+      // Calculate total investment cost (initial investment)
+      const totalInvestmentCost = investments.reduce((sum, inv) => {
+        return sum + (parseFloat(inv.quantity) * parseFloat(inv.purchasePrice));
+      }, 0);
+      
+      // Calculate total current value
+      const totalCurrentValue = investments.reduce((sum, inv) => {
+        return sum + parseFloat(inv.totalValue || '0');
+      }, 0);
+      
+      // Calculate total profit (current value - initial investment)
+      const totalProfit = Math.max(0, totalCurrentValue - totalInvestmentCost);
+      
+      res.json({
+        totalInvestmentCost,
+        totalCurrentValue,
+        totalProfit,
+        withdrawableAmount: totalProfit
+      });
+    } catch (error) {
+      console.error("Error calculating profits:", error);
+      res.status(500).json({ message: "Failed to calculate profits" });
     }
   });
 

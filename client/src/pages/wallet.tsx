@@ -158,6 +158,23 @@ export default function WalletPortal() {
     },
   });
 
+  // Fetch profit information
+  const { data: profitInfo, isLoading: profitLoading } = useQuery<{
+    totalInvestmentCost: number;
+    totalCurrentValue: number;
+    totalProfit: number;
+    withdrawableAmount: number;
+  }>({
+    queryKey: ["/api/wallet/profits"],
+    enabled: !!isAuthenticated && !isAdmin,
+    retry: (failureCount, error) => {
+      if (isUnauthorizedError(error as Error)) {
+        return false;
+      }
+      return failureCount < 3;
+    },
+  });
+
   // Deposit mutation
   const depositMutation = useMutation({
     mutationFn: async (amount: string) => {
@@ -204,6 +221,7 @@ export default function WalletPortal() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet/profits"] });
       setWithdrawAmount("");
     },
     onError: (error) => {
@@ -249,7 +267,17 @@ export default function WalletPortal() {
       });
       return;
     }
-    if (wallet && parseFloat(withdrawAmount) > parseFloat(wallet.balance)) {
+    // For non-admin users, check against profit limit
+    if (!isAdmin && profitInfo) {
+      if (parseFloat(withdrawAmount) > profitInfo.withdrawableAmount) {
+        toast({
+          title: "Withdrawal Restricted",
+          description: `You can only withdraw profits ($${profitInfo.withdrawableAmount.toFixed(2)} available). Initial investments cannot be withdrawn.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isAdmin && wallet && parseFloat(withdrawAmount) > parseFloat(wallet.balance)) {
       toast({
         title: "Insufficient Funds",
         description: "You don't have enough balance for this withdrawal",
@@ -289,7 +317,17 @@ export default function WalletPortal() {
       });
       return;
     }
-    if (wallet && parseFloat(quickWithdrawAmount) > parseFloat(wallet.balance)) {
+    // For non-admin users, check against profit limit
+    if (!isAdmin && profitInfo) {
+      if (parseFloat(quickWithdrawAmount) > profitInfo.withdrawableAmount) {
+        toast({
+          title: "Withdrawal Restricted",
+          description: `You can only withdraw profits ($${profitInfo.withdrawableAmount.toFixed(2)} available). Initial investments cannot be withdrawn.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (isAdmin && wallet && parseFloat(quickWithdrawAmount) > parseFloat(wallet.balance)) {
       toast({
         title: "Insufficient Funds",
         description: "You don't have enough balance for this withdrawal",
@@ -301,6 +339,7 @@ export default function WalletPortal() {
       onSuccess: () => {
         setQuickWithdrawAmount("");
         setIsWithdrawModalOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet/profits"] });
       }
     });
   };
@@ -541,9 +580,15 @@ export default function WalletPortal() {
                             </div>
                           </div>
                           
-                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 w-full">
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 w-full space-y-2">
                             <p className="text-xs text-blue-700 text-center">
                               <strong>Important:</strong> Only send Bitcoin (BTC) to this address. Sending other cryptocurrencies may result in permanent loss.
+                            </p>
+                          </div>
+                          
+                          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 w-full">
+                            <p className="text-xs text-yellow-800 text-center">
+                              <strong>Investment Policy:</strong> Minimum investment amount is $1,000. You can only withdraw profits from your investments, not the initial invested amount.
                             </p>
                           </div>
                         </div>
@@ -572,14 +617,32 @@ export default function WalletPortal() {
                           </DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleQuickWithdraw} className="space-y-4">
-                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                            <div className="flex justify-between items-center text-sm">
-                              <span className="text-blue-800">Available Balance:</span>
-                              <span className="text-blue-900 font-bold">
-                                ${parseFloat(wallet?.balance || "0").toLocaleString()}
-                              </span>
+                          {!isAdmin && profitInfo ? (
+                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 space-y-2">
+                              <div className="flex justify-between items-center text-sm">
+                                <span className="text-orange-800">Available for Withdrawal (Profits Only):</span>
+                                <span className="text-orange-900 font-bold">
+                                  ${profitInfo.withdrawableAmount.toFixed(2)}
+                                </span>
+                              </div>
+                              <div className="text-xs text-orange-700">
+                                <div>Initial Investment: ${profitInfo.totalInvestmentCost.toFixed(2)}</div>
+                                <div>Current Portfolio Value: ${profitInfo.totalCurrentValue.toFixed(2)}</div>
+                                <div className="pt-1 border-t border-orange-200 mt-1">
+                                  <strong>Note:</strong> You can only withdraw profits, not your initial investment amount.
+                                </div>
+                              </div>
                             </div>
-                          </div>
+                          ) : (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                              <div className="flex justify-between items-center text-sm">
+                                <span className="text-blue-800">Available Balance:</span>
+                                <span className="text-blue-900 font-bold">
+                                  ${parseFloat(wallet?.balance || "0").toLocaleString()}
+                                </span>
+                              </div>
+                            </div>
+                          )}
 
                           <div>
                             <Label htmlFor="quick-withdraw-amount">Withdrawal Amount (USD)</Label>
@@ -590,27 +653,28 @@ export default function WalletPortal() {
                               value={quickWithdrawAmount}
                               onChange={(e) => setQuickWithdrawAmount(e.target.value)}
                               min="10"
-                              max={wallet?.balance || "0"}
+                              max={!isAdmin && profitInfo ? profitInfo.withdrawableAmount.toString() : (wallet?.balance || "0")}
                               step="0.01"
                               data-testid="input-quick-withdraw-amount"
                             />
                           </div>
                           
-                          <div className="grid grid-cols-4 gap-2">
-                            {[100, 500, 1000, parseFloat(wallet?.balance || "0")].map((amount) => {
-                              const availableBalance = parseFloat(wallet?.balance || "0");
-                              const displayAmount = amount > availableBalance ? availableBalance : amount;
+                          <div className="grid grid-cols-3 gap-2">
+                            {[25, 50, 100].map((amount) => {
+                              const availableAmount = !isAdmin && profitInfo ? profitInfo.withdrawableAmount : parseFloat(wallet?.balance || "0");
+                              const isValidAmount = amount <= availableAmount;
+                              
                               return (
                                 <Button
                                   key={amount}
                                   type="button"
-                                  variant="outline"
+                                  variant={isValidAmount ? "outline" : "secondary"}
                                   size="sm"
-                                  onClick={() => setQuickWithdrawAmount(displayAmount.toString())}
-                                  disabled={displayAmount <= 0 || displayAmount < 10}
+                                  disabled={!isValidAmount}
+                                  onClick={() => isValidAmount && setQuickWithdrawAmount(amount.toString())}
                                   data-testid={`button-quick-withdraw-preset-${amount}`}
                                 >
-                                  {amount === parseFloat(wallet?.balance || "0") ? "All" : `$${displayAmount}`}
+                                  ${amount}
                                 </Button>
                               );
                             })}
