@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import MarketTicker from "@/components/MarketTicker";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
+import { useLocation } from "wouter";
 import analysisImage from "@assets/generated_images/Large_text_analytics_dashboard_ea363894.png";
 import securityImage from "@assets/generated_images/Clear_digital_security_interface_e8b335e6.png";
 import supportImage from "@assets/generated_images/Clear_customer_support_center_6d453216.png";
@@ -10,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Check, Shield, Users, Clock } from "lucide-react";
 
 export default function Landing() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-gray-50" data-testid="landing-page">
       <Header />
@@ -161,7 +164,7 @@ export default function Landing() {
           <Button 
             size="lg"
             className="bg-white text-brand-blue hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => setLocation('/auth')}
             data-testid="cta-get-started"
           >
             Get Started Today
