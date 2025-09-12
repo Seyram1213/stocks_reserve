@@ -3,16 +3,21 @@ import crypto from 'crypto';
 
 // Email service configuration
 const createTransporter = () => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
-    throw new Error('EMAIL_USER and EMAIL_PASSWORD environment variables must be set');
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD || !process.env.SMTP_HOST) {
+    throw new Error('EMAIL_USER, EMAIL_PASSWORD, and SMTP_HOST environment variables must be set');
   }
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: process.env.SMTP_PORT === '465', // true for 465, false for other ports
     auth: {
       user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASSWORD, // Use App Password for Gmail
+      pass: process.env.EMAIL_PASSWORD,
     },
+    tls: {
+      ciphers: 'SSLv3'
+    }
   });
 };
 
