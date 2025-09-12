@@ -114,6 +114,8 @@ export function setupLocalAuth(app: Express) {
         isEmailVerified: false,
         emailVerificationToken: null,
         emailVerificationExpires: null,
+        passwordResetToken: null,
+        passwordResetExpires: null,
       });
 
       // Create wallet for new user
