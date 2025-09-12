@@ -107,7 +107,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-300">
               <li className="flex items-center" data-testid="contact-email">
                 <span className="mr-2">✉</span>
-                support@stocksreserve.com
+                info@stocksreserve.com
               </li>
               <li className="flex items-center" data-testid="contact-phone">
                 <span className="mr-2">📞</span>

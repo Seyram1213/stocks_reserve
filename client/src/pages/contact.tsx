@@ -113,7 +113,7 @@ export default function Contact() {
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Email Support</h3>
                 <p className="text-gray-600 text-sm mb-2">Response within 4 hours</p>
-                <p className="text-brand-blue font-semibold text-sm">support@stocksreserve.com</p>
+                <p className="text-brand-blue font-semibold text-sm">info@stocksreserve.com</p>
                 <p className="text-gray-500 text-xs mt-1">General inquiries</p>
               </CardContent>
             </Card>
