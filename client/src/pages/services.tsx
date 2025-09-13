@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { Link, useLocation } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
@@ -96,6 +97,7 @@ const services = [
 
 export default function Services() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [, navigate] = useLocation();
 
   // Smooth scroll to section when page loads with hash
   useEffect(() => {
@@ -111,11 +113,11 @@ export default function Services() {
 
   const handleLearnMore = (serviceId: string, serviceTitle: string) => {
     if (!isLoading && isAuthenticated) {
-      // Redirect to wallet page for investment
-      window.location.href = `/wallet`;
+      // Navigate to wallet page with service information
+      navigate(`/wallet?service=${serviceId}&title=${encodeURIComponent(serviceTitle)}`);
     } else {
-      // Show service details and redirect to contact for more info
-      window.location.href = `/contact`;
+      // Navigate to contact page for more info
+      navigate('/contact');
     }
   };
 
@@ -311,23 +313,36 @@ export default function Services() {
             Start with any amount and grow your wealth across multiple asset classes.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              size="lg"
-              className="bg-white text-brand-blue hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
-              onClick={() => window.location.href = '/api/login'}
-              data-testid="cta-get-started"
-            >
-              Start Investing Today
-            </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              className="border-2 border-white text-white hover:bg-white hover:text-brand-blue px-8 py-4 text-lg font-semibold"
-              onClick={() => window.location.href = '/about'}
-              data-testid="cta-learn-more"
-            >
-              Learn More
-            </Button>
+            {!isLoading && !isAuthenticated ? (
+              <Link href="/auth">
+                <Button 
+                  size="lg"
+                  className="bg-white text-brand-blue hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+                  data-testid="cta-get-started"
+                >
+                  Start Investing Today
+                </Button>
+              </Link>
+            ) : !isLoading ? (
+              <Button 
+                size="lg"
+                className="bg-white text-brand-blue hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+                onClick={() => navigate('/wallet')}
+                data-testid="cta-get-started"
+              >
+                Go to Wallet
+              </Button>
+            ) : null}
+            <Link href="/about">
+              <Button 
+                size="lg"
+                variant="outline"
+                className="border-2 border-white text-white hover:bg-white hover:text-brand-blue px-8 py-4 text-lg font-semibold"
+                data-testid="cta-learn-more"
+              >
+                Learn More
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
