@@ -31,11 +31,13 @@ export function useAuth() {
       const res = await apiRequest("POST", "/api/register", credentials);
       return await res.json();
     },
-    onSuccess: (user: User) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (data: any) => {
+      // DO NOT set user data - this would bypass email verification!
+      // Users must verify email and then login properly
       toast({
-        title: "Welcome to Stocks Reserve!",
-        description: "Your account has been created successfully.",
+        title: "Registration Successful!",
+        description: "Please check your email to verify your account before logging in.",
+        duration: 6000,
       });
     },
     onError: (error: Error) => {
