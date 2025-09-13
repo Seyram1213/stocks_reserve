@@ -26,6 +26,12 @@ export function generateVerificationToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
 
+// Helper function to get proper base URL
+function getBaseUrl(): string {
+  return process.env.BASE_URL || 
+         (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
+}
+
 // Send verification email
 export async function sendVerificationEmail(
   to: string,
@@ -35,7 +41,7 @@ export async function sendVerificationEmail(
   try {
     const transporter = createTransporter();
     
-    const verificationUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/api/verify-email?token=${verificationToken}`;
+    const verificationUrl = `${getBaseUrl()}/api/verify-email?token=${verificationToken}`;
     
     const mailOptions = {
       from: {
@@ -132,7 +138,7 @@ export async function sendWelcomeEmail(
             </ul>
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="${process.env.BASE_URL || 'http://localhost:5000'}" 
+              <a href="${getBaseUrl()}" 
                  style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; 
                         border-radius: 8px; font-weight: bold; display: inline-block;">
                 Start Investing Now
@@ -171,7 +177,7 @@ export async function sendPasswordResetEmail(
   try {
     const transporter = createTransporter();
     
-    const resetUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/reset-password?token=${resetToken}`;
+    const resetUrl = `${getBaseUrl()}/reset-password?token=${resetToken}`;
     
     const mailOptions = {
       from: {

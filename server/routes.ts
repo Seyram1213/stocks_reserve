@@ -9,6 +9,12 @@ import crypto from "crypto";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema, insertReferralCodeSchema } from "@shared/schema";
 import { z } from "zod";
 
+// Helper function to get proper base URL
+function getBaseUrl(): string {
+  return process.env.BASE_URL || 
+         (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
+}
+
 // External API for cryptocurrency prices
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
 
@@ -573,7 +579,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #ef4444;">Invalid Verification Link</h1>
               <p>The verification link is invalid or malformed.</p>
-              <a href="${process.env.BASE_URL || 'http://localhost:5000'}" style="color: #1e40af;">Return to Stocks Reserve</a>
+              <a href="${getBaseUrl()}" style="color: #1e40af;">Return to Stocks Reserve</a>
             </body>
           </html>
         `);
@@ -587,7 +593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #ef4444;">Verification Failed</h1>
               <p>The verification link has expired or is invalid.</p>
-              <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" style="color: #1e40af;">Go to Login</a>
+              <a href="${getBaseUrl()}/auth" style="color: #1e40af;">Go to Login</a>
             </body>
           </html>
         `);
@@ -614,7 +620,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
                 <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
                 <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
-                <a href="${process.env.BASE_URL || 'http://localhost:5000'}/auth" 
+                <a href="${getBaseUrl()}/auth" 
                    style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px;">
                   Login to Your Account
                 </a>
@@ -627,7 +633,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.send(`
           <html>
             <head>
-              <meta http-equiv="refresh" content="3;url=${process.env.BASE_URL || 'http://localhost:5000'}/dashboard">
+              <meta http-equiv="refresh" content="3;url=${getBaseUrl()}/dashboard">
               <script>
                 // Set flag to prevent login error popup
                 sessionStorage.setItem('emailVerified', 'true');
@@ -640,7 +646,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #1e40af; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
                 <p style="margin-top: 15px; color: #6b7280;">Redirecting you to your dashboard...</p>
               </div>
-              <a href="${process.env.BASE_URL || 'http://localhost:5000'}/dashboard" 
+              <a href="${getBaseUrl()}/dashboard" 
                  style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block;">
                 Continue to Dashboard
               </a>
@@ -661,7 +667,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
             <h1 style="color: #ef4444;">Verification Error</h1>
             <p>An error occurred during email verification. Please try again later.</p>
-            <a href="${process.env.BASE_URL || 'http://localhost:5000'}" style="color: #1e40af;">Return to Stocks Reserve</a>
+            <a href="${getBaseUrl()}" style="color: #1e40af;">Return to Stocks Reserve</a>
           </body>
         </html>
       `);
