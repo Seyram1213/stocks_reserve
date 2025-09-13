@@ -6,7 +6,7 @@ import { setupAuth } from "./replitAuth";
 import { requireAdmin } from "./adminAuth";
 import { sendWelcomeEmail, sendPasswordResetEmail, sendVerificationEmail, generateVerificationToken } from "./emailService";
 import crypto from "crypto";
-import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema } from "@shared/schema";
+import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema, insertReferralCodeSchema } from "@shared/schema";
 import { z } from "zod";
 
 // External API for cryptocurrency prices
@@ -492,6 +492,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting investment:", error);
       res.status(500).json({ message: "Failed to delete investment" });
+    }
+  });
+
+  // Admin referral code management
+  app.get('/api/admin/referral-codes', requireAdmin, async (req: any, res) => {
+    try {
+      const referralCodes = await storage.getAllReferralCodes();
+      res.json(referralCodes);
+    } catch (error) {
+      console.error("Error fetching referral codes:", error);
+      res.status(500).json({ message: "Failed to fetch referral codes" });
+    }
+  });
+
+  app.post('/api/admin/referral-codes', requireAdmin, async (req: any, res) => {
+    try {
+      // Set createdBy and generate code before validation
+      const requestData = { ...req.body };
+      requestData.createdBy = req.user.id;
+      
+      // Generate a unique code if not provided
+      if (!requestData.code) {
+        requestData.code = crypto.randomBytes(16).toString('hex').toUpperCase();
+      }
+      
+      const referralCodeData = insertReferralCodeSchema.parse(requestData);
+      const newCode = await storage.createReferralCode(referralCodeData);
+      res.json(newCode);
+    } catch (error) {
+      console.error("Error creating referral code:", error);
+      res.status(500).json({ message: "Failed to create referral code" });
+    }
+  });
+
+  app.get('/api/admin/referrals', requireAdmin, async (req: any, res) => {
+    try {
+      const referrals = await storage.getAllReferrals();
+      res.json(referrals);
+    } catch (error) {
+      console.error("Error fetching referrals:", error);
+      res.status(500).json({ message: "Failed to fetch referrals" });
+    }
+  });
+
+  app.patch('/api/admin/referral-codes/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedCode = await storage.updateReferralCode(id, updates);
+      res.json(updatedCode);
+    } catch (error) {
+      console.error("Error updating referral code:", error);
+      res.status(500).json({ message: "Failed to update referral code" });
+    }
+  });
+
+  app.delete('/api/admin/referral-codes/:id', requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const deactivatedCode = await storage.deactivateReferralCode(id);
+      res.json({ 
+        message: "Referral code deactivated successfully",
+        code: deactivatedCode
+      });
+    } catch (error) {
+      console.error("Error deactivating referral code:", error);
+      res.status(500).json({ message: "Failed to deactivate referral code" });
     }
   });
 

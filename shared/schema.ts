@@ -8,6 +8,7 @@ import {
   decimal,
   text,
   boolean,
+  integer,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -40,6 +41,8 @@ export const users = pgTable("users", {
   emailVerificationExpires: timestamp("email_verification_expires"),
   passwordResetToken: varchar("password_reset_token"),
   passwordResetExpires: timestamp("password_reset_expires"),
+  referredByCode: varchar("referred_by_code"),
+  referredByUserId: varchar("referred_by_user_id").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -87,11 +90,46 @@ export const transactions = pgTable("transactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Referral codes table for admin-generated referral codes
+export const referralCodes = pgTable("referral_codes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: varchar("code").notNull().unique(),
+  createdBy: varchar("created_by").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  assignedToUserId: varchar("assigned_to_user_id").references(() => users.id),
+  note: text("note"),
+  maxUses: integer("max_uses").notNull().default(1),
+  usedCount: integer("used_count").notNull().default(0),
+  expiresAt: timestamp("expires_at"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Referrals table for tracking successful referrals
+export const referrals = pgTable("referrals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  codeId: varchar("code_id").notNull().references(() => referralCodes.id, { onDelete: 'cascade' }),
+  code: varchar("code").notNull(), // Cached for easy lookup
+  inviterUserId: varchar("inviter_user_id").references(() => users.id),
+  referredUserId: varchar("referred_user_id").notNull().references(() => users.id, { onDelete: 'cascade' }).unique(),
+  status: varchar("status").notNull().default('completed'),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ one, many }) => ({
   wallets: many(wallets),
   investments: many(investments),
   transactions: many(transactions),
+  createdReferralCodes: many(referralCodes, { relationName: "createdBy" }),
+  assignedReferralCodes: many(referralCodes, { relationName: "assignedTo" }),
+  invitedReferrals: many(referrals, { relationName: "inviter" }),
+  receivedReferrals: many(referrals, { relationName: "referred" }),
+  referredBy: one(users, {
+    fields: [users.referredByUserId],
+    references: [users.id],
+    relationName: "referredBy"
+  }),
 }));
 
 export const walletsRelations = relations(wallets, ({ one, many }) => ({
@@ -130,6 +168,37 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
   }),
 }));
 
+export const referralCodesRelations = relations(referralCodes, ({ one, many }) => ({
+  createdBy: one(users, {
+    fields: [referralCodes.createdBy],
+    references: [users.id],
+    relationName: "createdBy"
+  }),
+  assignedTo: one(users, {
+    fields: [referralCodes.assignedToUserId],
+    references: [users.id],
+    relationName: "assignedTo"
+  }),
+  referrals: many(referrals),
+}));
+
+export const referralsRelations = relations(referrals, ({ one }) => ({
+  referralCode: one(referralCodes, {
+    fields: [referrals.codeId],
+    references: [referralCodes.id],
+  }),
+  inviter: one(users, {
+    fields: [referrals.inviterUserId],
+    references: [users.id],
+    relationName: "inviter"
+  }),
+  referredUser: one(users, {
+    fields: [referrals.referredUserId],
+    references: [users.id],
+    relationName: "referred"
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -145,6 +214,7 @@ export const loginSchema = z.object({
 export const registerSchema = insertUserSchema.extend({
   password: z.string().min(6, "Password must be at least 6 characters"),
   username: z.string().min(3, "Username must be at least 3 characters"),
+  referralCode: z.string().optional(),
 });
 
 export const insertWalletSchema = createInsertSchema(wallets).omit({
@@ -170,6 +240,18 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
   createdAt: true,
 });
 
+export const insertReferralCodeSchema = createInsertSchema(referralCodes).omit({
+  id: true,
+  usedCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertReferralSchema = createInsertSchema(referrals).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -182,3 +264,7 @@ export type InsertInvestment = z.infer<typeof insertInvestmentSchema>;
 export type Investment = typeof investments.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type Transaction = typeof transactions.$inferSelect;
+export type InsertReferralCode = z.infer<typeof insertReferralCodeSchema>;
+export type ReferralCode = typeof referralCodes.$inferSelect;
+export type InsertReferral = z.infer<typeof insertReferralSchema>;
+export type Referral = typeof referrals.$inferSelect;

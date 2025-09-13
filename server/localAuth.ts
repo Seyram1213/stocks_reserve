@@ -85,7 +85,7 @@ export function setupLocalAuth(app: Express) {
   // Register endpoint
   app.post("/api/register", async (req, res, next) => {
     try {
-      const { username, email, password, firstName, lastName } = req.body;
+      const { username, email, password, firstName, lastName, referralCode } = req.body;
 
       // Check if username already exists
       const existingUser = await storage.getUserByUsername(username);
@@ -101,29 +101,81 @@ export function setupLocalAuth(app: Express) {
         }
       }
 
-      // Hash password and create user
-      const hashedPassword = await hashPassword(password);
-      const user = await storage.createUser({
-        username,
-        email,
-        password: hashedPassword,
-        firstName: firstName || null,
-        lastName: lastName || null,
-        profileImageUrl: null,
-        role: "user", // Default to user role
-        isEmailVerified: false,
-        emailVerificationToken: null,
-        emailVerificationExpires: null,
-        passwordResetToken: null,
-        passwordResetExpires: null,
-      });
+      // Validate referral code if provided
+      let referralCodeData = null;
+      let referrerUserId = null;
+      
+      if (referralCode) {
+        referralCodeData = await storage.getReferralCodeByCode(referralCode);
+        if (!referralCodeData) {
+          return res.status(400).json({ message: "Invalid referral code" });
+        }
+        
+        if (!referralCodeData.isActive) {
+          return res.status(400).json({ message: "Referral code is no longer active" });
+        }
+        
+        if (referralCodeData.expiresAt && new Date() > referralCodeData.expiresAt) {
+          return res.status(400).json({ message: "Referral code has expired" });
+        }
+        
+        if (referralCodeData.maxUses && referralCodeData.usedCount >= referralCodeData.maxUses) {
+          return res.status(400).json({ message: "Referral code has reached its usage limit" });
+        }
+        
+        // Set the referrer user ID - could be the creator or assigned user
+        referrerUserId = referralCodeData.assignedToUserId || referralCodeData.createdBy;
+      }
 
-      // Create wallet for new user
-      await storage.createWallet({
-        userId: user.id,
-        balance: "0", // Users start with $0
-        currency: "USD",
-      });
+      // Hash password 
+      const hashedPassword = await hashPassword(password);
+      
+      // Create user, wallet, and referral record atomically
+      let user;
+      if (referralCodeData) {
+        // Atomic registration with referral code
+        user = await storage.createUserWithReferral({
+          username,
+          email,
+          password: hashedPassword,
+          firstName: firstName || null,
+          lastName: lastName || null,
+          profileImageUrl: null,
+          role: "user",
+          isEmailVerified: false,
+          emailVerificationToken: null,
+          emailVerificationExpires: null,
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          referredByUserId: referrerUserId,
+          referredByCode: referralCode,
+        }, referralCodeData.id, referrerUserId || undefined);
+      } else {
+        // Standard registration without referral
+        user = await storage.createUser({
+          username,
+          email,
+          password: hashedPassword,
+          firstName: firstName || null,
+          lastName: lastName || null,
+          profileImageUrl: null,
+          role: "user",
+          isEmailVerified: false,
+          emailVerificationToken: null,
+          emailVerificationExpires: null,
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          referredByUserId: null,
+          referredByCode: null,
+        });
+        
+        // Create wallet for new user
+        await storage.createWallet({
+          userId: user.id,
+          balance: "0", // Users start with $0
+          currency: "USD",
+        });
+      }
 
       // Send verification email
       if (email) {

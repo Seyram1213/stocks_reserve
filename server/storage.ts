@@ -3,6 +3,8 @@ import {
   wallets,
   investments,
   transactions,
+  referralCodes,
+  referrals,
   type User,
   type UpsertUser,
   type Wallet,
@@ -11,6 +13,10 @@ import {
   type InsertInvestment,
   type Transaction,
   type InsertTransaction,
+  type ReferralCode,
+  type InsertReferralCode,
+  type Referral,
+  type InsertReferral,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -22,6 +28,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User>;
+  createUserWithReferral(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>, referralCodeId: string, inviterUserId?: string): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
   
   // Wallet operations
@@ -63,6 +70,17 @@ export interface IStorage {
   deleteTransaction(id: string): Promise<void>;
   updateInvestmentAdmin(id: string, updates: Partial<Omit<Investment, 'id' | 'createdAt'>>): Promise<Investment>;
   deleteInvestment(id: string): Promise<void>;
+
+  // Referral operations
+  createReferralCode(code: InsertReferralCode): Promise<ReferralCode>;
+  getReferralCodeByCode(code: string): Promise<ReferralCode | undefined>;
+  getReferralCodeById(id: string): Promise<ReferralCode | undefined>;
+  getAllReferralCodes(userId?: string): Promise<ReferralCode[]>;
+  updateReferralCode(id: string, updates: Partial<Omit<ReferralCode, 'id' | 'createdAt'>>): Promise<ReferralCode>;
+  deactivateReferralCode(id: string): Promise<ReferralCode>;
+  useReferralCode(codeId: string, referredUserId: string, inviterUserId?: string): Promise<Referral>;
+  getAllReferrals(userId?: string): Promise<Referral[]>;
+  getReferralsByCode(code: string): Promise<Referral[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -87,6 +105,66 @@ export class DatabaseStorage implements IStorage {
   async createUser(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
     const [user] = await db.insert(users).values(userData).returning();
     return user;
+  }
+
+  async createUserWithReferral(
+    userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>,
+    referralCodeId: string,
+    inviterUserId?: string
+  ): Promise<User> {
+    return await db.transaction(async (tx) => {
+      // Lock the referral code row for update and re-check constraints
+      const [referralCode] = await tx
+        .select()
+        .from(referralCodes)
+        .where(and(eq(referralCodes.id, referralCodeId), eq(referralCodes.isActive, true)))
+        .for('update');
+
+      if (!referralCode) {
+        throw new Error('Referral code not found or is inactive');
+      }
+
+      // Re-check expiry and usage limits within transaction
+      if (referralCode.expiresAt && new Date() > referralCode.expiresAt) {
+        throw new Error('Referral code has expired');
+      }
+
+      if (referralCode.maxUses && referralCode.usedCount >= referralCode.maxUses) {
+        throw new Error('Referral code has reached its usage limit');
+      }
+
+      // Create the user
+      const [user] = await tx.insert(users).values(userData).returning();
+
+      // Create wallet for new user
+      await tx.insert(wallets).values({
+        userId: user.id,
+        balance: "0",
+        currency: "USD",
+      });
+
+      // Create the referral record
+      await tx.insert(referrals).values({
+        codeId: referralCodeId,
+        code: referralCode.code,
+        inviterUserId,
+        referredUserId: user.id,
+        status: 'completed'
+      });
+
+      // Update the used count and deactivate if needed
+      const newUsedCount = referralCode.usedCount + 1;
+      await tx
+        .update(referralCodes)
+        .set({ 
+          usedCount: newUsedCount,
+          isActive: referralCode.maxUses ? newUsedCount < referralCode.maxUses : true,
+          updatedAt: new Date() 
+        })
+        .where(eq(referralCodes.id, referralCodeId));
+
+      return user;
+    });
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
@@ -362,6 +440,129 @@ export class DatabaseStorage implements IStorage {
 
   async deleteInvestment(id: string): Promise<void> {
     await db.delete(investments).where(eq(investments.id, id));
+  }
+
+  // Referral operations
+  async createReferralCode(codeData: InsertReferralCode): Promise<ReferralCode> {
+    const [newCode] = await db.insert(referralCodes).values(codeData).returning();
+    return newCode;
+  }
+
+  async getReferralCodeByCode(code: string): Promise<ReferralCode | undefined> {
+    const [referralCode] = await db
+      .select()
+      .from(referralCodes)
+      .where(and(eq(referralCodes.code, code), eq(referralCodes.isActive, true)));
+    return referralCode;
+  }
+
+  async getReferralCodeById(id: string): Promise<ReferralCode | undefined> {
+    const [referralCode] = await db
+      .select()
+      .from(referralCodes)
+      .where(eq(referralCodes.id, id));
+    return referralCode;
+  }
+
+  async getAllReferralCodes(userId?: string): Promise<ReferralCode[]> {
+    const query = db.select().from(referralCodes).orderBy(desc(referralCodes.createdAt));
+    
+    if (userId) {
+      return await query.where(eq(referralCodes.createdBy, userId));
+    }
+    
+    return await query;
+  }
+
+  async updateReferralCode(id: string, updates: Partial<Omit<ReferralCode, 'id' | 'createdAt'>>): Promise<ReferralCode> {
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([key, value]) => 
+        key !== 'createdAt' && 
+        key !== 'id' && 
+        value !== undefined
+      )
+    );
+    
+    const [updatedCode] = await db
+      .update(referralCodes)
+      .set({ ...cleanUpdates, updatedAt: new Date() })
+      .where(eq(referralCodes.id, id))
+      .returning();
+    return updatedCode;
+  }
+
+  async deactivateReferralCode(id: string): Promise<ReferralCode> {
+    const [deactivatedCode] = await db
+      .update(referralCodes)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(referralCodes.id, id))
+      .returning();
+    return deactivatedCode;
+  }
+
+  async useReferralCode(codeId: string, referredUserId: string, inviterUserId?: string): Promise<Referral> {
+    return await db.transaction(async (tx) => {
+      // Lock the referral code row for update and re-check constraints
+      const [referralCode] = await tx
+        .select()
+        .from(referralCodes)
+        .where(and(eq(referralCodes.id, codeId), eq(referralCodes.isActive, true)))
+        .for('update');
+
+      if (!referralCode) {
+        throw new Error('Referral code not found or is inactive');
+      }
+
+      // Re-check expiry and usage limits within transaction
+      if (referralCode.expiresAt && new Date() > referralCode.expiresAt) {
+        throw new Error('Referral code has expired');
+      }
+
+      if (referralCode.maxUses && referralCode.usedCount >= referralCode.maxUses) {
+        throw new Error('Referral code has reached its usage limit');
+      }
+
+      // Create the referral record
+      const [newReferral] = await tx.insert(referrals).values({
+        codeId,
+        code: referralCode.code,
+        inviterUserId,
+        referredUserId,
+        status: 'completed'
+      }).returning();
+
+      // Update the used count
+      const newUsedCount = referralCode.usedCount + 1;
+      await tx
+        .update(referralCodes)
+        .set({ 
+          usedCount: newUsedCount,
+          // Deactivate if reached max uses
+          isActive: referralCode.maxUses ? newUsedCount < referralCode.maxUses : true,
+          updatedAt: new Date() 
+        })
+        .where(eq(referralCodes.id, codeId));
+
+      return newReferral;
+    });
+  }
+
+  async getAllReferrals(userId?: string): Promise<Referral[]> {
+    const query = db.select().from(referrals).orderBy(desc(referrals.createdAt));
+    
+    if (userId) {
+      return await query.where(eq(referrals.inviterUserId, userId));
+    }
+    
+    return await query;
+  }
+
+  async getReferralsByCode(code: string): Promise<Referral[]> {
+    return await db
+      .select()
+      .from(referrals)
+      .where(eq(referrals.code, code))
+      .orderBy(desc(referrals.createdAt));
   }
 }
 
