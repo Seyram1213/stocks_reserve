@@ -186,13 +186,6 @@ export default function Header() {
 
           {/* CTA Button and Controls */}
           <div className="flex items-center space-x-2 sm:space-x-4" data-testid="header-actions">
-            {/* Language Selector - Hidden on mobile */}
-            <select className="hidden sm:block bg-white border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue touch-friendly" data-testid="select-language">
-              <option>EN</option>
-              <option>ES</option>
-              <option>FR</option>
-              <option>DE</option>
-            </select>
             
             {!isLoading && !isAuthenticated ? (
               <Link href="/auth">
@@ -273,17 +266,6 @@ export default function Header() {
               >
                 Contact Us
               </Link>
-              
-              {/* Mobile Language Selector */}
-              <div className="py-3 px-2">
-                <label className="text-sm font-medium text-gray-700 block mb-2">Language</label>
-                <select className="w-full bg-white border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue touch-friendly" data-testid="select-language-mobile">
-                  <option>English</option>
-                  <option>Español</option>
-                  <option>Français</option>
-                  <option>Deutsch</option>
-                </select>
-              </div>
             </nav>
           </div>
         )}
