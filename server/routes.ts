@@ -263,9 +263,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const totalCost = parseFloat(investmentData.quantity) * parseFloat(investmentData.purchasePrice);
       
-      // Enforce minimum investment of $1000
-      if (totalCost < 1000) {
-        return res.status(400).json({ message: "Minimum investment amount is $1,000" });
+      // Enforce minimum investment of $500
+      if (totalCost < 500) {
+        return res.status(400).json({ message: "Minimum investment amount is $500" });
       }
       
       if (parseFloat(wallet.balance) < totalCost) {
