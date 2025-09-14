@@ -27,21 +27,44 @@ export function generateVerificationToken(): string {
 }
 
 // Helper function to get proper base URL
-function getBaseUrl(): string {
-  return process.env.BASE_URL || 
-         (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
+export function getBaseUrl(req?: any): string {
+  // Priority order: BASE_URL (custom domain) > request host > REPLIT_DEV_DOMAIN (replit.app) > localhost
+  
+  // 1. If BASE_URL is explicitly set (for custom domains), use it
+  if (process.env.BASE_URL) {
+    return process.env.BASE_URL;
+  }
+  
+  // 2. If we have a request object, try to get the host from headers
+  if (req && req.get) {
+    const host = req.get('host');
+    if (host) {
+      // Use https for production domains, http for localhost
+      const protocol = host.includes('localhost') ? 'http' : 'https';
+      return `${protocol}://${host}`;
+    }
+  }
+  
+  // 3. Fall back to REPLIT_DEV_DOMAIN for replit.app domains
+  if (process.env.REPLIT_DEV_DOMAIN) {
+    return `https://${process.env.REPLIT_DEV_DOMAIN}`;
+  }
+  
+  // 4. Local development fallback
+  return 'http://localhost:5000';
 }
 
 // Send verification email
 export async function sendVerificationEmail(
   to: string,
   username: string,
-  verificationToken: string
+  verificationToken: string,
+  req?: any
 ): Promise<boolean> {
   try {
     const transporter = createTransporter();
     
-    const verificationUrl = `${getBaseUrl()}/api/verify-email?token=${verificationToken}`;
+    const verificationUrl = `${getBaseUrl(req)}/api/verify-email?token=${verificationToken}`;
     
     const mailOptions = {
       from: {

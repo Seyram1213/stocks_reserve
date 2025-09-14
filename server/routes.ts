@@ -4,16 +4,11 @@ import { storage } from "./storage";
 import { setupLocalAuth, requireAuth } from "./localAuth";
 import { setupAuth } from "./replitAuth";
 import { requireAdmin } from "./adminAuth";
-import { sendWelcomeEmail, sendPasswordResetEmail, sendVerificationEmail, generateVerificationToken } from "./emailService";
+import { sendWelcomeEmail, sendPasswordResetEmail, sendVerificationEmail, generateVerificationToken, getBaseUrl } from "./emailService";
 import crypto from "crypto";
 import { insertWalletSchema, insertInvestmentSchema, insertTransactionSchema, insertReferralCodeSchema } from "@shared/schema";
 import { z } from "zod";
 
-// Helper function to get proper base URL
-function getBaseUrl(): string {
-  return process.env.BASE_URL || 
-         (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
-}
 
 // External API for cryptocurrency prices
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
@@ -579,7 +574,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #ef4444;">Invalid Verification Link</h1>
               <p>The verification link is invalid or malformed.</p>
-              <a href="${getBaseUrl()}" style="color: #1e40af;">Return to Stocks Reserve</a>
+              <a href="${getBaseUrl(req)}" style="color: #1e40af;">Return to Stocks Reserve</a>
             </body>
           </html>
         `);
@@ -593,7 +588,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #ef4444;">Verification Failed</h1>
               <p>The verification link has expired or is invalid.</p>
-              <a href="${getBaseUrl()}/auth" style="color: #1e40af;">Go to Login</a>
+              <a href="${getBaseUrl(req)}/auth" style="color: #1e40af;">Go to Login</a>
             </body>
           </html>
         `);
@@ -620,7 +615,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
                 <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
                 <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated.</p>
-                <a href="${getBaseUrl()}/auth" 
+                <a href="${getBaseUrl(req)}/auth" 
                    style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px;">
                   Login to Your Account
                 </a>
@@ -637,7 +632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 // Set flag to prevent login error popup
                 sessionStorage.setItem('emailVerified', 'true');
                 // Instant redirect to dashboard
-                window.location.href = '${getBaseUrl()}/dashboard';
+                window.location.href = '${getBaseUrl(req)}/dashboard';
               </script>
             </head>
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
@@ -663,7 +658,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
             <h1 style="color: #ef4444;">Verification Error</h1>
             <p>An error occurred during email verification. Please try again later.</p>
-            <a href="${getBaseUrl()}" style="color: #1e40af;">Return to Stocks Reserve</a>
+            <a href="${getBaseUrl(req)}" style="color: #1e40af;">Return to Stocks Reserve</a>
           </body>
         </html>
       `);
@@ -697,7 +692,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateUserVerificationToken(user.id, verificationToken, tokenExpires);
 
       // Send verification email
-      const emailSent = await sendVerificationEmail(email, user.username, verificationToken);
+      const emailSent = await sendVerificationEmail(email, user.username, verificationToken, req);
       
       if (!emailSent) {
         return res.status(500).json({ message: "Failed to send verification email" });

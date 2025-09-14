@@ -186,7 +186,7 @@ export function setupLocalAuth(app: Express) {
         await storage.updateUserVerificationToken(user.id, verificationToken, tokenExpires);
 
         // Send verification email
-        const emailSent = await sendVerificationEmail(email, username, verificationToken);
+        const emailSent = await sendVerificationEmail(email, username, verificationToken, req);
         if (!emailSent) {
           console.error("Failed to send verification email to:", email);
         }
