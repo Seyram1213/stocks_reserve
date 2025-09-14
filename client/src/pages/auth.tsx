@@ -113,7 +113,12 @@ export default function AuthPage() {
   };
 
   const onRegister = (data: RegisterData) => {
-    registerMutation.mutate(data);
+    registerMutation.mutate(data, {
+      onSuccess: () => {
+        // Clear the registration form after successful registration
+        registerForm.reset();
+      }
+    });
   };
 
   const onForgotPassword = async (data: ForgotPasswordData) => {
