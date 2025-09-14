@@ -629,27 +629,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           `);
         }
 
-        // Successful auto-login - redirect to dashboard
+        // Successful auto-login - instant redirect to dashboard
         res.send(`
           <html>
             <head>
-              <meta http-equiv="refresh" content="3;url=${getBaseUrl()}/dashboard">
               <script>
                 // Set flag to prevent login error popup
                 sessionStorage.setItem('emailVerified', 'true');
+                // Instant redirect to dashboard
+                window.location.href = '${getBaseUrl()}/dashboard';
               </script>
             </head>
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
               <h1 style="color: #10b981;">✅ Email Verified Successfully!</h1>
-              <p>Welcome to Stocks Reserve, ${user.username}! Your account is now fully activated and you are logged in.</p>
+              <p>Welcome to Stocks Reserve, ${user.username}! Redirecting to your dashboard...</p>
               <div style="margin: 30px 0;">
                 <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #1e40af; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-                <p style="margin-top: 15px; color: #6b7280;">Redirecting you to your dashboard...</p>
               </div>
-              <a href="${getBaseUrl()}/dashboard" 
-                 style="background: #1e40af; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block;">
-                Continue to Dashboard
-              </a>
               <style>
                 @keyframes spin {
                   0% { transform: rotate(0deg); }
