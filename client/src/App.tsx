@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -23,10 +23,22 @@ import FAQs from "@/pages/faqs";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [showSplash, setShowSplash] = useState(true);
+  
+  // Hide splash screen after auth loads or timeout
+  useEffect(() => {
+    if (!isLoading) {
+      // Small delay to ensure smooth transition
+      const timer = setTimeout(() => {
+        setShowSplash(false);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading]);
 
-  // Show splash screen during initial loading
-  if (isLoading) {
-    return <SplashScreen />;
+  // Show splash screen during initial loading or forced display
+  if (isLoading || showSplash) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
   }
 
   return (

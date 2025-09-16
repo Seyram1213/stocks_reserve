@@ -9,6 +9,28 @@ export function useAuth() {
   const { data: user, isLoading, error } = useQuery<User>({
     queryKey: ["/api/user"],
     retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryFn: async () => {
+      try {
+        const res = await apiRequest("GET", "/api/user");
+        if (res.ok) {
+          return await res.json();
+        }
+        // Return null for 401 (not authenticated) - this is a valid state
+        if (res.status === 401) {
+          return null;
+        }
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      } catch (error) {
+        // For auth errors, return null instead of throwing
+        if (error instanceof Error && error.message.includes('401')) {
+          return null;
+        }
+        throw error;
+      }
+    },
   });
 
   const loginMutation = useMutation({

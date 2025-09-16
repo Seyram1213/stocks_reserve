@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { TrendingUp, Shield, Globe, BarChart3 } from "lucide-react";
 
-export function SplashScreen() {
+interface SplashScreenProps {
+  onComplete?: () => void;
+}
+
+export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [progress, setProgress] = useState(0);
   const [currentFeature, setCurrentFeature] = useState(0);
 
@@ -19,19 +23,28 @@ export function SplashScreen() {
           clearInterval(progressInterval);
           return 100;
         }
-        return prev + 2;
+        return prev + 4; // Faster progress: 4% every 30ms = 750ms total
       });
     }, 30);
 
     const featureInterval = setInterval(() => {
       setCurrentFeature(prev => (prev + 1) % features.length);
-    }, 800);
+    }, 600); // Faster feature rotation
+
+    // Safety timeout - force complete after 2 seconds maximum
+    const safetyTimeout = setTimeout(() => {
+      setProgress(100);
+      if (onComplete) {
+        onComplete();
+      }
+    }, 2000);
 
     return () => {
       clearInterval(progressInterval);
       clearInterval(featureInterval);
+      clearTimeout(safetyTimeout);
     };
-  }, []);
+  }, [onComplete]);
 
   const CurrentIcon = features[currentFeature].icon;
 
