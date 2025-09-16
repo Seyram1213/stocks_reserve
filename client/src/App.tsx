@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SplashScreen } from "@/components/SplashScreen";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
@@ -23,11 +24,16 @@ import FAQs from "@/pages/faqs";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Show splash screen during initial loading
+  if (isLoading) {
+    return <SplashScreen />;
+  }
+
   return (
     <Switch>
       <Route path="/auth" component={Auth} />
       <Route path="/reset-password" component={ResetPassword} />
-      {isLoading || !isAuthenticated ? (
+      {!isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />
           <Route path="/about" component={About} />
